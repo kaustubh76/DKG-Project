@@ -11,13 +11,12 @@ const ERC20_ABI = [
 
 // Staking Contract ABI (minimal)
 const STAKING_ABI = [
-  "function stake(uint256 amount) external",
-  "function getStake(address account) view returns (uint256 amount, uint256 tier, uint256 stakedAt)",
-  "function getUserTier(address account) view returns (uint256)",
-  "function MIN_STAKE_BRONZE() view returns (uint256)",
-  "function MIN_STAKE_SILVER() view returns (uint256)",
-  "function MIN_STAKE_GOLD() view returns (uint256)",
-  "function MIN_STAKE_PLATINUM() view returns (uint256)"
+  "function stake(uint256 _tracAmount, uint256 _neuroAmount) external",
+  "function stakes(address account) view returns (uint256 tracAmount, uint256 neuroAmount, uint256 stakedAt, uint256 unlockedAt, uint8 tier, uint256 reputationBoost, bool isSlashed)",
+  "function BRONZE_THRESHOLD() view returns (uint256)",
+  "function SILVER_THRESHOLD() view returns (uint256)",
+  "function GOLD_THRESHOLD() view returns (uint256)",
+  "function PLATINUM_THRESHOLD() view returns (uint256)"
 ];
 
 async function main() {
@@ -83,15 +82,15 @@ async function main() {
   // Get tier thresholds
   console.log("📊 Staking Tier Thresholds:");
   try {
-    const bronze = await stakingContract.MIN_STAKE_BRONZE();
-    const silver = await stakingContract.MIN_STAKE_SILVER();
-    const gold = await stakingContract.MIN_STAKE_GOLD();
-    const platinum = await stakingContract.MIN_STAKE_PLATINUM();
+    const bronze = await stakingContract.BRONZE_THRESHOLD();
+    const silver = await stakingContract.SILVER_THRESHOLD();
+    const gold = await stakingContract.GOLD_THRESHOLD();
+    const platinum = await stakingContract.PLATINUM_THRESHOLD();
 
-    console.log("   Bronze:  ", ethers.formatUnits(bronze, decimals), "TRAC");
-    console.log("   Silver:  ", ethers.formatUnits(silver, decimals), "TRAC");
-    console.log("   Gold:    ", ethers.formatUnits(gold, decimals), "TRAC");
-    console.log("   Platinum:", ethers.formatUnits(platinum, decimals), "TRAC");
+    console.log("   Bronze:   ", ethers.formatUnits(bronze, decimals), "TRAC");
+    console.log("   Silver:   ", ethers.formatUnits(silver, decimals), "TRAC");
+    console.log("   Gold:     ", ethers.formatUnits(gold, decimals), "TRAC");
+    console.log("   Platinum: ", ethers.formatUnits(platinum, decimals), "TRAC");
     console.log();
   } catch (error) {
     console.log("   (Unable to fetch thresholds - using defaults)");
@@ -101,11 +100,12 @@ async function main() {
   // Check current stake
   console.log("🔍 Checking Current Stake...");
   try {
-    const currentStake = await stakingContract.getStake(wallet.address);
-    console.log("   Staked Amount:", ethers.formatUnits(currentStake[0], decimals), "TRAC");
-    console.log("   Current Tier:", getTierName(currentStake[1]));
+    const currentStake = await stakingContract.stakes(wallet.address);
+    console.log("   TRAC Staked:", ethers.formatUnits(currentStake.tracAmount, decimals), "TRAC");
+    console.log("   NEURO Staked:", ethers.formatUnits(currentStake.neuroAmount, decimals), "NEURO");
+    console.log("   Current Tier:", getTierName(BigInt(currentStake.tier)));
 
-    if (currentStake[0] > 0n) {
+    if (currentStake.tracAmount > 0n) {
       console.log("   ✅ Already staked!");
       console.log();
       console.log("✨ Staking test complete! You already have an active stake.");
@@ -116,10 +116,10 @@ async function main() {
   }
   console.log();
 
-  // Determine stake amount (Bronze tier: 100 TRAC)
-  const stakeAmount = ethers.parseUnits("100", decimals);
+  // Determine stake amount (Bronze tier: 1,000 TRAC minimum!)
+  const stakeAmount = ethers.parseUnits("1000", decimals);
   console.log("💎 Attempting to stake:", ethers.formatUnits(stakeAmount, decimals), "TRAC");
-  console.log("   Target Tier: Bronze");
+  console.log("   Target Tier: Bronze (minimum 1,000 TRAC)");
   console.log();
 
   // Check allowance
@@ -156,7 +156,8 @@ async function main() {
   // Stake tokens
   console.log("📝 Step 2: Staking TRAC tokens...");
   try {
-    const stakeTx = await stakingContract.stake(stakeAmount);
+    // stake(uint256 _tracAmount, uint256 _neuroAmount)
+    const stakeTx = await stakingContract.stake(stakeAmount, 0); // 0 NEURO for now
     console.log("   Transaction Hash:", stakeTx.hash);
     console.log("   ⏳ Waiting for confirmation...");
 
@@ -168,6 +169,8 @@ async function main() {
     if (error.message.includes("insufficient funds")) {
       console.log("   💡 You need more NEURO for gas fees");
       console.log("      Get from: https://faucet.neuroweb.ai");
+    } else if (error.message.includes("Minimum stake not met")) {
+      console.log("   💡 Minimum stake is 1,000 TRAC for Bronze tier");
     }
     process.exit(1);
   }
@@ -175,10 +178,12 @@ async function main() {
   // Verify stake
   console.log("✅ Verifying Stake...");
   try {
-    const finalStake = await stakingContract.getStake(wallet.address);
-    console.log("   Staked Amount:", ethers.formatUnits(finalStake[0], decimals), "TRAC");
-    console.log("   Tier:", getTierName(finalStake[1]));
-    console.log("   Staked At: Block", finalStake[2].toString());
+    const finalStake = await stakingContract.stakes(wallet.address);
+    console.log("   TRAC Staked:", ethers.formatUnits(finalStake.tracAmount, decimals), "TRAC");
+    console.log("   NEURO Staked:", ethers.formatUnits(finalStake.neuroAmount, decimals), "NEURO");
+    console.log("   Tier:", getTierName(BigInt(finalStake.tier)));
+    console.log("   Staked At: Block", finalStake.stakedAt.toString());
+    console.log("   Unlocks At:", new Date(Number(finalStake.unlockedAt) * 1000).toLocaleString());
     console.log();
 
     console.log("🎉 SUCCESS! Staking test complete!");
@@ -186,7 +191,8 @@ async function main() {
     console.log("📊 Summary:");
     console.log("   ✅ TRAC tokens approved");
     console.log("   ✅ Tokens staked successfully");
-    console.log("   ✅ Tier assigned:", getTierName(finalStake[1]));
+    console.log("   ✅ Tier assigned:", getTierName(BigInt(finalStake.tier)));
+    console.log("   📍 Stake locked for 30 days");
     console.log();
     console.log("🔗 View on Explorer:");
     console.log("   https://neuroweb-testnet.subscan.io/account/" + wallet.address);
