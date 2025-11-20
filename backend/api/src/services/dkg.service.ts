@@ -42,15 +42,17 @@ export class DKGService {
     try {
       const nodeUrl = process.env.DKG_NODE_URL || 'http://localhost:8200';
       const port = parseInt(process.env.DKG_NODE_PORT || '8200');
-      const blockchain = process.env.DKG_BLOCKCHAIN || 'otp::testnet';
+      const blockchain = process.env.DKG_BLOCKCHAIN || 'otp:2043';
+      const blockchainRpc = process.env.DKG_BLOCKCHAIN_RPC || process.env.TESTNET_RPC_URL;
 
       logger.info(`Initializing DKG service...`);
       logger.info(`  Node URL: ${nodeUrl}`);
       logger.info(`  Port: ${port}`);
       logger.info(`  Blockchain: ${blockchain}`);
+      logger.info(`  RPC: ${blockchainRpc}`);
 
       this.dkg = new DKG({
-        environment: 'testnet', // or 'mainnet'
+        environment: process.env.DKG_ENVIRONMENT || 'testnet',
         endpoint: nodeUrl,
         port: port,
         blockchain: {
@@ -58,6 +60,7 @@ export class DKGService {
           publicKey: process.env.DKG_PUBLIC_KEY || '',
           privateKey: process.env.DKG_PRIVATE_KEY || '',
           hubContract: process.env.DKG_HUB_CONTRACT || '0xBbfF7Ea6b2Addc1f38A0798329e12C08f03750A6',
+          rpc: blockchainRpc,
         },
         maxNumberOfRetries: 30,
         frequency: 2,
