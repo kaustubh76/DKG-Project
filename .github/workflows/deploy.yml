@@ -1,0 +1,147 @@
+name: Deploy to Testnet
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      network:
+        description: 'Network to deploy to'
+        required: true
+        default: 'base-sepolia'
+        type: choice
+        options:
+          - base-sepolia
+          - neuroweb-testnet
+          - sepolia
+
+jobs:
+  deploy-contracts:
+    name: Deploy Smart Contracts
+    runs-on: ubuntu-latest
+    environment: testnet
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        working-directory: ./contracts
+        run: npm ci
+
+      - name: Deploy to Base Sepolia
+        if: github.event.inputs.network == 'base-sepolia' || github.event.inputs.network == ''
+        working-directory: ./contracts
+        run: npx hardhat run scripts/deploy-base-sepolia.ts --network base-sepolia
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
+
+      - name: Deploy to NeuroWeb Testnet
+        if: github.event.inputs.network == 'neuroweb-testnet'
+        working-directory: ./contracts
+        run: npx hardhat run scripts/deploy-neuroweb-testnet.ts --network neuroweb-testnet
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          NEUROWEB_TESTNET_RPC_URL: ${{ secrets.NEUROWEB_TESTNET_RPC_URL }}
+
+      - name: Deploy to Sepolia
+        if: github.event.inputs.network == 'sepolia'
+        working-directory: ./contracts
+        run: npx hardhat run scripts/deploy.ts --network sepolia
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+
+      - name: Verify Contracts
+        working-directory: ./contracts
+        run: |
+          if [ -f "deployments/latest.json" ]; then
+            npx hardhat verify --network ${{ github.event.inputs.network || 'base-sepolia' }} $(cat deployments/latest.json | jq -r '.address')
+          fi
+        continue-on-error: true
+        env:
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+
+      - name: Save Deployment Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: deployment-addresses
+          path: contracts/deployments/
+
+  build-frontend:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: ./frontend
+        run: npm run build
+        env:
+          NODE_ENV: production
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_CHAIN_ID: ${{ secrets.VITE_CHAIN_ID }}
+
+      - name: Upload Build
+        uses: actions/upload-artifact@v3
+        with:
+          name: frontend-build
+          path: frontend/dist/
+
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [deploy-contracts, build-frontend]
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Download Deployment Artifacts
+        uses: actions/download-artifact@v3
+        with:
+          name: deployment-addresses
+          path: ./deployments
+
+      - name: Create Release Notes
+        id: release_notes
+        run: |
+          echo "## Deployment Information" > release_notes.md
+          echo "" >> release_notes.md
+          echo "### Smart Contracts" >> release_notes.md
+          if [ -f "deployments/latest.json" ]; then
+            echo '```json' >> release_notes.md
+            cat deployments/latest.json >> release_notes.md
+            echo '```' >> release_notes.md
+          fi
+          echo "" >> release_notes.md
+          echo "### Changes" >> release_notes.md
+          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD >> release_notes.md
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          body_path: release_notes.md
+          files: |
+            deployments/**
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
