@@ -48,7 +48,7 @@ async function main() {
   console.log('\n🌐 NETWORK INFORMATION:');
   console.log('─'.repeat(70));
   console.log('Network:                 NeuroWeb Testnet');
-  console.log('Chain ID:                20430');
+  console.log('Chain ID:                2043');
   console.log('RPC URL:                 https://lofar-testnet.origin-trail.network');
   console.log('Explorer:                https://neuroweb-testnet.subscan.io/');
 
@@ -71,7 +71,7 @@ async function main() {
   console.log(`VITE_TRAC_TOKEN_ADDRESS=${TRAC_TOKEN_ADDRESS}`);
   console.log(`VITE_STAKING_CONTRACT_ADDRESS=${stakingAddress}`);
   console.log('VITE_NETWORK_NAME=neuroweb-testnet');
-  console.log('VITE_CHAIN_ID=20430');
+  console.log('VITE_CHAIN_ID=2043');
   console.log('VITE_RPC_URL=https://lofar-testnet.origin-trail.network');
   console.log('VITE_EXPLORER_URL=https://neuroweb-testnet.subscan.io/');
 
@@ -107,7 +107,7 @@ async function main() {
   const fs = require('fs');
   const deploymentInfo = {
     network: 'neuroweb-testnet',
-    chainId: 20430,
+    chainId: 2043,
     timestamp: new Date().toISOString(),
     deployer: deployer.address,
     contracts: {
