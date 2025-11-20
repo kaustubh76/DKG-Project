@@ -1,0 +1,30 @@
+{
+  "name": "reputation-data-ingestion",
+  "version": "1.0.0",
+  "description": "Data collection service for social graphs",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "twitter-api-v2": "^1.15.0",
+    "@octokit/rest": "^20.0.0",
+    "ethers": "^6.9.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.0.0",
+    "neo4j-driver": "^5.14.0",
+    "dkg.js": "^6.0.0",
+    "winston": "^3.11.0",
+    "node-cron": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/node-cron": "^3.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0",
+    "ts-node-dev": "^2.0.0"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "dkg-reputation-system",
+  "version": "1.0.0",
+  "description": "Cross-chain reputation system for the agentic web - Challenge 3",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npm run dev:api & npm run dev:ingestion",
+    "dev:api": "cd backend/api && npm run dev",
+    "dev:ingestion": "cd backend/data-ingestion && npm run dev",
+    "dev:engine": "cd backend/reputation-engine && python main.py",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:contracts && npm run build:api && npm run build:frontend",
+    "build:contracts": "cd contracts && npx hardhat compile",
+    "build:api": "cd backend/api && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "test": "npm run test:contracts && npm run test:api && npm run test:integration",
+    "test:contracts": "cd contracts && npx hardhat test",
+    "test:api": "cd backend/api && npm test",
+    "test:integration": "jest --config jest.integration.config.js",
+    "deploy:contracts": "cd contracts && npm run deploy",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "setup": "npm run install:all && npm run docker:up",
+    "install:all": "npm install && cd backend/api && npm install && cd ../data-ingestion && npm install && cd ../bridge && npm install && cd ../../contracts && npm install && cd ../frontend && npm install"
+  },
+  "keywords": [
+    "reputation",
+    "dkg",
+    "origintrail",
+    "cross-chain",
+    "web3",
+    "social-graph",
+    "sybil-detection",
+    "tokenomics"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0",
+    "jest": "^29.0.0",
+    "@types/jest": "^29.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0"
+  },
+  "dependencies": {
+    "dkg.js": "^6.0.0",
+    "ethers": "^6.0.0",
+    "@polkadot/api": "^10.0.0",
+    "dotenv": "^16.0.0"
+  }
+}

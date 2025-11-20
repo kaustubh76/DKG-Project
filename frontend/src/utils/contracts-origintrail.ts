@@ -1,0 +1,489 @@
+import { ethers } from 'ethers'
+
+// ERC-20 Token ABI (minimal interface)
+const ERC20_ABI = [
+  'function balanceOf(address owner) view returns (uint256)',
+  'function allowance(address owner, address spender) view returns (uint256)',
+  'function approve(address spender, uint256 amount) returns (bool)',
+  'function transfer(address to, uint256 amount) returns (bool)',
+  'function decimals() view returns (uint8)',
+  'function symbol() view returns (string)',
+  'function name() view returns (string)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event Approval(address indexed owner, address indexed spender, uint256 value)',
+]
+
+// Reputation Staking Contract ABI (partial)
+const STAKING_ABI = [
+  'function stake(uint256 _tracAmount, uint256 _neuroAmount) external',
+  'function unstake() external',
+  'function emergencyUnstake() external',
+  'function stakes(address) view returns (uint256 tracAmount, uint256 neuroAmount, uint256 stakedAt, uint256 unlockedAt, uint8 tier, uint256 reputationBoost, bool isSlashed)',
+  'function getEffectiveReputation(address _user) view returns (uint256)',
+  'function getStakingTier(address _user) view returns (uint8)',
+  'function getTotalStaked(address _user) view returns (uint256)',
+  'event Staked(address indexed user, uint256 tracAmount, uint256 neuroAmount, uint8 tier, uint256 timestamp)',
+  'event Unstaked(address indexed user, uint256 tracAmount, uint256 neuroAmount, uint256 timestamp)',
+]
+
+// Network configuration - OriginTrail DKG Networks
+export const NETWORKS = {
+  // Testnets (for development)
+  neurowebTestnet: {
+    chainId: '0x4FDE', // 20430
+    chainName: 'NeuroWeb Testnet',
+    nativeCurrency: {
+      name: 'MNEURO',
+      symbol: 'MNEURO',
+      decimals: 18,
+    },
+    rpcUrls: ['https://lofar-testnet.origin-trail.network'],
+    blockExplorerUrls: ['https://neuroweb-testnet.subscan.io/'],
+  },
+  baseSepolia: {
+    chainId: '0x14A34', // 84532
+    chainName: 'Base Sepolia',
+    nativeCurrency: {
+      name: 'Sepolia Ether',
+      symbol: 'ETH',
+      decimals: 18,
+    },
+    rpcUrls: ['https://sepolia.base.org'],
+    blockExplorerUrls: ['https://sepolia.basescan.org'],
+  },
+  gnosisChiado: {
+    chainId: '0x27D8', // 10200
+    chainName: 'Gnosis Chiado',
+    nativeCurrency: {
+      name: 'Chiado xDAI',
+      symbol: 'xDAI',
+      decimals: 18,
+    },
+    rpcUrls: ['https://rpc.chiadochain.net'],
+    blockExplorerUrls: ['https://blockscout.chiadochain.net'],
+  },
+
+  // Mainnets (for production)
+  neurowebMainnet: {
+    chainId: '0x7FB', // 2043
+    chainName: 'NeuroWeb Mainnet',
+    nativeCurrency: {
+      name: 'NEURO',
+      symbol: 'NEURO',
+      decimals: 18,
+    },
+    rpcUrls: ['https://astrosat-parachain-rpc.origin-trail.network/'],
+    blockExplorerUrls: ['https://neuroweb.subscan.io/'],
+  },
+  baseMainnet: {
+    chainId: '0x2105', // 8453
+    chainName: 'Base',
+    nativeCurrency: {
+      name: 'Ether',
+      symbol: 'ETH',
+      decimals: 18,
+    },
+    rpcUrls: ['https://mainnet.base.org'],
+    blockExplorerUrls: ['https://basescan.org'],
+  },
+  gnosisMainnet: {
+    chainId: '0x64', // 100
+    chainName: 'Gnosis',
+    nativeCurrency: {
+      name: 'xDAI',
+      symbol: 'xDAI',
+      decimals: 18,
+    },
+    rpcUrls: ['https://rpc.gnosischain.com'],
+    blockExplorerUrls: ['https://gnosisscan.io'],
+  },
+}
+
+// Contract addresses for OriginTrail DKG networks
+export const CONTRACT_ADDRESSES = {
+  // NeuroWeb Testnet (RECOMMENDED FOR DEVELOPMENT)
+  neurowebTestnet: {
+    trac: '0xFfFFFFff00000000000000000000000000000001', // XC20 TRAC
+    neuro: '0x0000000000000000000000000000000000000000', // Native MNEURO
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 20430,
+  },
+
+  // Base Sepolia Testnet
+  baseSepolia: {
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check Discord
+    neuro: '0x0000000000000000000000000000000000000000',
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 84532,
+  },
+
+  // Gnosis Chiado Testnet
+  gnosisChiado: {
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check Discord
+    neuro: '0x0000000000000000000000000000000000000000',
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 10200,
+  },
+
+  // NeuroWeb Mainnet
+  neurowebMainnet: {
+    trac: '0xFfFFFFff00000000000000000000000000000001', // XC20 TRAC
+    neuro: '0x0000000000000000000000000000000000000000', // Native NEURO
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 2043,
+  },
+
+  // Base Mainnet
+  baseMainnet: {
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check docs
+    neuro: '0x0000000000000000000000000000000000000000',
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 8453,
+  },
+
+  // Gnosis Mainnet
+  gnosisMainnet: {
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check docs
+    neuro: '0x0000000000000000000000000000000000000000',
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
+    chainId: 100,
+  },
+}
+
+/**
+ * Get network config by chain ID
+ */
+export function getNetworkByChainId(chainId: number) {
+  return Object.values(CONTRACT_ADDRESSES).find(network => network.chainId === chainId)
+}
+
+/**
+ * ERC-20 Token Contract Wrapper
+ */
+export class TokenContract {
+  private contract: ethers.Contract
+  private provider: ethers.providers.Provider
+  public address: string
+
+  constructor(tokenAddress: string, provider: ethers.providers.Provider) {
+    this.address = tokenAddress
+    this.provider = provider
+    this.contract = new ethers.Contract(tokenAddress, ERC20_ABI, provider)
+  }
+
+  async getBalance(address: string): Promise<string> {
+    try {
+      const balance = await this.contract.balanceOf(address)
+      return ethers.utils.formatEther(balance)
+    } catch (error) {
+      console.error('Error getting balance:', error)
+      return '0'
+    }
+  }
+
+  async getAllowance(owner: string, spender: string): Promise<string> {
+    try {
+      const allowance = await this.contract.allowance(owner, spender)
+      return ethers.utils.formatEther(allowance)
+    } catch (error) {
+      console.error('Error getting allowance:', error)
+      return '0'
+    }
+  }
+
+  async approve(
+    spender: string,
+    amount: string,
+    signer: ethers.Signer
+  ): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+    const amountWei = ethers.utils.parseEther(amount)
+
+    const tx = await contractWithSigner.approve(spender, amountWei)
+    console.log('Approval transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Approval confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+
+  async approveMax(
+    spender: string,
+    signer: ethers.Signer
+  ): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+
+    const tx = await contractWithSigner.approve(spender, ethers.constants.MaxUint256)
+    console.log('Max approval transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Max approval confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+
+  async getTokenInfo(): Promise<{ name: string; symbol: string; decimals: number }> {
+    try {
+      const [name, symbol, decimals] = await Promise.all([
+        this.contract.name(),
+        this.contract.symbol(),
+        this.contract.decimals(),
+      ])
+
+      return { name, symbol, decimals }
+    } catch (error) {
+      console.error('Error getting token info:', error)
+      return { name: 'Unknown', symbol: 'UNKNOWN', decimals: 18 }
+    }
+  }
+
+  async transfer(
+    to: string,
+    amount: string,
+    signer: ethers.Signer
+  ): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+    const amountWei = ethers.utils.parseEther(amount)
+
+    const tx = await contractWithSigner.transfer(to, amountWei)
+    console.log('Transfer transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Transfer confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+}
+
+/**
+ * Reputation Staking Contract Wrapper
+ */
+export class StakingContract {
+  private contract: ethers.Contract
+  private provider: ethers.providers.Provider
+  public address: string
+
+  constructor(stakingAddress: string, provider: ethers.providers.Provider) {
+    this.address = stakingAddress
+    this.provider = provider
+    this.contract = new ethers.Contract(stakingAddress, STAKING_ABI, provider)
+  }
+
+  async stake(
+    tracAmount: string,
+    neuroAmount: string,
+    signer: ethers.Signer
+  ): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+    const tracWei = ethers.utils.parseEther(tracAmount)
+    const neuroWei = ethers.utils.parseEther(neuroAmount)
+
+    const tx = await contractWithSigner.stake(tracWei, neuroWei, {
+      gasLimit: 300000,
+    })
+    console.log('Stake transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Stake confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+
+  async unstake(signer: ethers.Signer): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+
+    const tx = await contractWithSigner.unstake({
+      gasLimit: 200000,
+    })
+    console.log('Unstake transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Unstake confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+
+  async emergencyUnstake(signer: ethers.Signer): Promise<ethers.providers.TransactionReceipt> {
+    const contractWithSigner = this.contract.connect(signer)
+
+    const tx = await contractWithSigner.emergencyUnstake({
+      gasLimit: 200000,
+    })
+    console.log('Emergency unstake transaction sent:', tx.hash)
+
+    const receipt = await tx.wait(1)
+    console.log('Emergency unstake confirmed:', receipt.transactionHash)
+
+    return receipt
+  }
+
+  async getStakeInfo(address: string): Promise<{
+    tracAmount: string
+    neuroAmount: string
+    stakedAt: number
+    unlockedAt: number
+    tier: number
+    reputationBoost: string
+    isSlashed: boolean
+  }> {
+    try {
+      const stake = await this.contract.stakes(address)
+
+      return {
+        tracAmount: ethers.utils.formatEther(stake.tracAmount),
+        neuroAmount: ethers.utils.formatEther(stake.neuroAmount),
+        stakedAt: stake.stakedAt.toNumber(),
+        unlockedAt: stake.unlockedAt.toNumber(),
+        tier: stake.tier,
+        reputationBoost: stake.reputationBoost.toString(),
+        isSlashed: stake.isSlashed,
+      }
+    } catch (error) {
+      console.error('Error getting stake info:', error)
+      return {
+        tracAmount: '0',
+        neuroAmount: '0',
+        stakedAt: 0,
+        unlockedAt: 0,
+        tier: 0,
+        reputationBoost: '0',
+        isSlashed: false,
+      }
+    }
+  }
+
+  async getEffectiveReputation(address: string): Promise<string> {
+    try {
+      const reputation = await this.contract.getEffectiveReputation(address)
+      return reputation.toString()
+    } catch (error) {
+      console.error('Error getting reputation:', error)
+      return '0'
+    }
+  }
+
+  async getStakingTier(address: string): Promise<number> {
+    try {
+      const tier = await this.contract.getStakingTier(address)
+      return tier
+    } catch (error) {
+      console.error('Error getting tier:', error)
+      return 0
+    }
+  }
+}
+
+/**
+ * Get TRAC faucet and purchase information
+ */
+export function getTRACFaucetInfo() {
+  return {
+    // Testnet Faucet (OriginTrail Discord)
+    discord: 'https://discord.gg/origintrail',
+    faucetChannel: '#faucet-bot',
+    commands: {
+      neurowebMNEURO: '!fundme_neuroweb',
+      neurowebTRAC: '!fundme_trac_neuroweb',
+      baseSepolia: '!fundme_trac_base_sepolia',
+      gnosisChiadoXDAI: '!fundme_xdai_chiado',
+      gnosisChiadoTRAC: '!fundme_trac_chiado',
+    },
+    instructions: [
+      '1. Join OriginTrail Discord',
+      '2. Go to #faucet-bot channel',
+      '3. For NeuroWeb: First run !fundme_neuroweb (get MNEURO)',
+      '4. Then run !fundme_trac_neuroweb (get TRAC)',
+      '5. Wait for tokens to arrive',
+    ],
+
+    // Mainnet Purchase (for production)
+    mainnet: {
+      uniswap: 'https://app.uniswap.org/#/swap?outputCurrency=0xaA7a9CA87d3694B5755f213B5D04094b8d0F0A6F',
+      coinbase: 'https://www.coinbase.com/price/origintrail',
+      etherscan: 'https://etherscan.io/token/0xaA7a9CA87d3694B5755f213B5D04094b8d0F0A6F',
+    },
+
+    // Documentation
+    docs: 'https://docs.origintrail.io/useful-resources/test-token-faucet',
+    networks: 'https://docs.origintrail.io/useful-resources/networks',
+    origintrail: 'https://origintrail.io',
+  }
+}
+
+/**
+ * Utility functions
+ */
+
+export function getProvider(): ethers.providers.Web3Provider | null {
+  if (typeof window !== 'undefined' && window.ethereum) {
+    return new ethers.providers.Web3Provider(window.ethereum)
+  }
+  return null
+}
+
+export function getSigner(provider: ethers.providers.Web3Provider): ethers.Signer {
+  return provider.getSigner()
+}
+
+export async function switchNetwork(chainId: string): Promise<void> {
+  if (!window.ethereum) {
+    throw new Error('MetaMask not installed')
+  }
+
+  try {
+    await window.ethereum.request({
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId }],
+    })
+  } catch (error: any) {
+    // Network not added, try adding it
+    if (error.code === 4902) {
+      const network = Object.values(NETWORKS).find((n) => n.chainId === chainId)
+      if (network) {
+        await window.ethereum.request({
+          method: 'wallet_addEthereumChain',
+          params: [network],
+        })
+      }
+    } else {
+      throw error
+    }
+  }
+}
+
+export async function getCurrentNetwork(): Promise<string> {
+  if (!window.ethereum) {
+    throw new Error('MetaMask not installed')
+  }
+
+  const chainId = await window.ethereum.request({ method: 'eth_chainId' })
+  return chainId
+}
+
+export function parseContractError(error: any): string {
+  if (error.reason) return error.reason
+  if (error.message) {
+    const match = error.message.match(/reason="([^"]+)"/)
+    if (match) return match[1]
+
+    const msgMatch = error.message.match(/error=(\{[^}]+\})/)
+    if (msgMatch) return msgMatch[1]
+
+    return error.message
+  }
+  return 'Transaction failed'
+}
+
+export default {
+  TokenContract,
+  StakingContract,
+  getProvider,
+  getSigner,
+  switchNetwork,
+  getCurrentNetwork,
+  getTRACFaucetInfo,
+  getNetworkByChainId,
+  CONTRACT_ADDRESSES,
+  NETWORKS,
+}
