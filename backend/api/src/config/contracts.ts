@@ -18,13 +18,12 @@ export const NETWORKS = {
 
 export const CONTRACT_ADDRESSES = {
   sepolia: {
-    tracToken: process.env.TRAC_TOKEN_ADDRESS || '0x6943e7D39F3799d0b8fa9D6aD6B63861a15a8d26',
-    neuroToken: process.env.NEURO_TOKEN_ADDRESS || '0xd5499e0d781b123724dF253776Aa1EB09780AfBf',
-    reputationStaking: process.env.REPUTATION_STAKING_ADDRESS || '0x8108e615E7858F246F820EAe0844c983eA5e9a12',
+    // PRODUCTION ADDRESSES - NO MOCKS!
+    tracToken: process.env.TRAC_TOKEN_ADDRESS || '0xFfFFFFff00000000000000000000000000000001', // REAL TRAC (XC20)
+    reputationStaking: process.env.REPUTATION_STAKING_ADDRESS || '0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68', // V2 Production
   },
   mainnet: {
     tracToken: process.env.MAINNET_TRAC_TOKEN_ADDRESS || '',
-    neuroToken: process.env.MAINNET_NEURO_TOKEN_ADDRESS || '',
     reputationStaking: process.env.MAINNET_REPUTATION_STAKING_ADDRESS || '',
   },
 } as const;
@@ -57,12 +56,11 @@ export const TIER_MULTIPLIERS = {
 
 export const LOCK_PERIOD_SECONDS = 2592000; // 30 days
 
-// ReputationStaking ABI
+// ReputationStakingV2 ABI (Production - supports native NEURO)
 export const REPUTATION_STAKING_ABI = [
   {
     "inputs": [
-      {"internalType": "address", "name": "_tracToken", "type": "address"},
-      {"internalType": "address", "name": "_neuroToken", "type": "address"}
+      {"internalType": "address", "name": "_tracToken", "type": "address"}
     ],
     "stateMutability": "nonpayable",
     "type": "constructor"
@@ -113,12 +111,11 @@ export const REPUTATION_STAKING_ABI = [
   },
   {
     "inputs": [
-      {"internalType": "uint256", "name": "_tracAmount", "type": "uint256"},
-      {"internalType": "uint256", "name": "_neuroAmount", "type": "uint256"}
+      {"internalType": "uint256", "name": "_tracAmount", "type": "uint256"}
     ],
     "name": "stake",
     "outputs": [],
-    "stateMutability": "nonpayable",
+    "stateMutability": "payable",
     "type": "function"
   },
   {
@@ -216,13 +213,6 @@ export const REPUTATION_STAKING_ABI = [
   {
     "inputs": [],
     "name": "tracToken",
-    "outputs": [{"internalType": "address", "name": "", "type": "address"}],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "neuroToken",
     "outputs": [{"internalType": "address", "name": "", "type": "address"}],
     "stateMutability": "view",
     "type": "function"

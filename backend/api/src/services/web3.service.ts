@@ -20,7 +20,6 @@ export class Web3Service {
   private signer: ethers.Wallet | null = null;
   private stakingContract: ethers.Contract;
   private tracTokenContract: ethers.Contract;
-  private neuroTokenContract: ethers.Contract;
 
   constructor(network: 'sepolia' | 'mainnet' = 'sepolia') {
     const config = getContractConfig(network);
@@ -41,11 +40,7 @@ export class Web3Service {
       this.provider
     );
 
-    this.neuroTokenContract = new ethers.Contract(
-      config.addresses.neuroToken,
-      ERC20_ABI,
-      this.provider
-    );
+    // NOTE: NEURO is native currency in V2 - no ERC20 contract needed!
 
     // Initialize signer if private key is available (for oracle/admin operations)
     if (process.env.DEPLOYER_PRIVATE_KEY) {
@@ -161,12 +156,13 @@ export class Web3Service {
 
   /**
    * Get token balances for a user
+   * NOTE: NEURO is native currency (12 decimals), not an ERC20 token
    */
   async getTokenBalances(userAddress: string): Promise<{ trac: bigint; neuro: bigint }> {
     try {
       const [tracBalance, neuroBalance] = await Promise.all([
         this.tracTokenContract.balanceOf(userAddress),
-        this.neuroTokenContract.balanceOf(userAddress),
+        this.provider.getBalance(userAddress), // Native NEURO balance (12 decimals!)
       ]);
 
       return {
