@@ -7,9 +7,11 @@ async function main() {
   console.log('📋 Deploying with account:', deployer.address);
 
   const balance = await deployer.provider.getBalance(deployer.address);
-  console.log('💰 Account balance:', ethers.formatEther(balance), 'MNEURO\n');
+  // IMPORTANT: MNEURO uses 12 decimals, not 18!
+  const balanceFormatted = ethers.formatUnits(balance, 12);
+  console.log('💰 Account balance:', balanceFormatted, 'MNEURO\n');
 
-  if (parseFloat(ethers.formatEther(balance)) < 0.01) {
+  if (parseFloat(balanceFormatted) < 0.1) {
     console.log('⚠️  WARNING: Low MNEURO balance. You need MNEURO for gas fees.');
     console.log('💡 Get MNEURO from Discord faucet: !fundme_neuroweb\n');
   }
