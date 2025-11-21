@@ -1,0 +1,63 @@
+{
+  "network": "neuroweb-testnet",
+  "chainId": 2043,
+  "timestamp": "2025-11-21T10:58:43.764Z",
+  "deployer": "0xFc46DA4cbAbDca9f903863De571E03A39D9079aD",
+  "deployerBalance": "33.253259723295 MNEURO",
+  "production": true,
+  "noMockTokens": true,
+  "contracts": {
+    "trac": {
+      "address": "0xFfFFFFff00000000000000000000000000000001",
+      "name": "OriginTrail",
+      "symbol": "TRAC",
+      "standard": "XC20",
+      "isReal": true,
+      "isMock": false,
+      "yourBalance": "20000.0 TRAC"
+    },
+    "neuro": {
+      "type": "native",
+      "symbol": "MNEURO",
+      "decimals": 12,
+      "note": "Native currency - staked via msg.value",
+      "isMock": false
+    },
+    "staking": {
+      "address": "0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68",
+      "version": "V2",
+      "tracToken": "0xFfFFFFff00000000000000000000000000000001",
+      "neuroSupport": "native (payable)",
+      "features": [
+        "Native NEURO staking",
+        "No mock tokens",
+        "Production ready",
+        "REAL TRAC only"
+      ]
+    }
+  },
+  "networkInfo": {
+    "rpc": "https://lofar-testnet.origin-trail.network",
+    "explorer": "https://neuroweb-testnet.subscan.io/",
+    "currency": "MNEURO",
+    "decimals": 12
+  },
+  "stakingTiers": {
+    "bronze": {
+      "threshold": "1,000 TRAC",
+      "multiplier": "1.1x"
+    },
+    "silver": {
+      "threshold": "10,000 TRAC",
+      "multiplier": "1.25x"
+    },
+    "gold": {
+      "threshold": "100,000 TRAC",
+      "multiplier": "1.5x"
+    },
+    "platinum": {
+      "threshold": "1,000,000 TRAC",
+      "multiplier": "2.0x"
+    }
+  }
+}
