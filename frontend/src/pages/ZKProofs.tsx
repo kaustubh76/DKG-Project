@@ -94,36 +94,32 @@ export function ZKProofs() {
   const proofTypes = [
     {
       id: 'threshold',
-      name: 'Threshold Proof',
-      description: 'Prove score is above a threshold without revealing exact value',
-      tooltip: 'Generate a proof that your reputation score exceeds a specific threshold value while keeping your actual score private',
+      name: 'Threshold',
+      description: 'Score above threshold',
       icon: Shield,
       gradient: 'from-green-400 to-emerald-600',
       bgGradient: 'from-green-50 to-emerald-50',
     },
     {
       id: 'range',
-      name: 'Range Proof',
-      description: 'Prove score is within a range without revealing exact value',
-      tooltip: 'Demonstrate that your reputation score falls within a specific range without disclosing the precise value',
+      name: 'Range',
+      description: 'Score within range',
       icon: KeyRound,
       gradient: 'from-blue-400 to-indigo-600',
       bgGradient: 'from-blue-50 to-indigo-50',
     },
     {
       id: 'tier',
-      name: 'Tier Proof',
-      description: 'Prove membership in a tier without revealing score',
-      tooltip: 'Verify your membership in a specific reputation tier without revealing your exact reputation score',
+      name: 'Tier',
+      description: 'Tier membership',
       icon: CheckCircle,
       gradient: 'from-purple-400 to-pink-600',
       bgGradient: 'from-purple-50 to-pink-50',
     },
     {
       id: 'stake',
-      name: 'Stake Proof',
-      description: 'Prove minimum stake without revealing exact amount',
-      tooltip: 'Confirm that your staked amount meets or exceeds a minimum requirement without disclosing the exact stake',
+      name: 'Stake',
+      description: 'Minimum stake',
       icon: Lock,
       gradient: 'from-yellow-400 to-orange-600',
       bgGradient: 'from-yellow-50 to-orange-50',
@@ -171,12 +167,6 @@ export function ZKProofs() {
         <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           Zero-Knowledge Proofs
         </h1>
-        <p className="text-gray-600 mt-1 flex items-center space-x-2">
-          <span>Prove claims without revealing sensitive data</span>
-          <Tooltip content="Zero-knowledge proofs allow you to verify statements about your data without revealing the actual data itself, ensuring maximum privacy while maintaining trust">
-            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-          </Tooltip>
-        </p>
       </div>
 
       {/* Proof Type Selection */}
@@ -185,8 +175,8 @@ export function ZKProofs() {
           const Icon = type.icon
           const isSelected = proofType === type.id
           return (
-            <Tooltip key={type.id} content={type.tooltip} position="top">
               <button
+                key={type.id}
                 onClick={() => setProofType(type.id as any)}
                 className={`p-5 rounded-xl border-2 transition-all duration-300 text-left group hover-lift ${
                   isSelected
@@ -206,37 +196,22 @@ export function ZKProofs() {
                 </div>
                 <div className="text-xs text-gray-600 leading-relaxed">{type.description}</div>
               </button>
-            </Tooltip>
-          )
-        })}
+            )
+          })}
       </div>
 
       {/* Proof Generator */}
       <Card className="hover-lift animate-scaleIn bg-gradient-to-br from-white via-blue-50/20 to-purple-50/20">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <CardTitle>Generate Proof</CardTitle>
-              <Tooltip content="Configure your proof parameters and generate a zero-knowledge proof for privacy-preserving verification">
-                <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-              </Tooltip>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Sparkles className="w-5 h-5 text-purple-600" />
-              <span className="text-sm text-gray-600 font-medium">Privacy Preserved</span>
-            </div>
+            <CardTitle>Generate Proof</CardTitle>
+            <Sparkles className="w-5 h-5 text-purple-600" />
           </div>
-          <CardDescription>
-            Create a zero-knowledge proof for privacy-preserving verification
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-              <span>Wallet Address</span>
-              <Tooltip content="Enter the wallet address for which you want to generate a proof">
-                <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-              </Tooltip>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Wallet Address
             </label>
             <Input
               placeholder="Enter address (0x...)"
@@ -248,12 +223,8 @@ export function ZKProofs() {
 
           {proofType === 'threshold' && (
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border border-green-200">
-              <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-                <Shield className="w-4 h-4 text-green-600" />
-                <span>Threshold Score</span>
-                <Tooltip content="Set the minimum score threshold. The proof will confirm that your score exceeds this value without revealing your exact score">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                </Tooltip>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Threshold Score
               </label>
               <Input
                 type="number"
@@ -262,10 +233,6 @@ export function ZKProofs() {
                 onChange={(e) => setThreshold(e.target.value)}
                 className="bg-white"
               />
-              <p className="text-xs text-green-700 mt-2 flex items-center space-x-1">
-                <CheckCircle className="w-3 h-3" />
-                <span>Prove score is above this threshold</span>
-              </p>
             </div>
           )}
 
@@ -273,11 +240,8 @@ export function ZKProofs() {
             <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-                    <span>Min Score</span>
-                    <Tooltip content="Set the minimum boundary of the range">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Min Score
                   </label>
                   <Input
                     type="number"
@@ -288,11 +252,8 @@ export function ZKProofs() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-                    <span>Max Score</span>
-                    <Tooltip content="Set the maximum boundary of the range">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Max Score
                   </label>
                   <Input
                     type="number"
@@ -303,47 +264,31 @@ export function ZKProofs() {
                   />
                 </div>
               </div>
-              <p className="text-xs text-blue-700 mt-2 flex items-center space-x-1">
-                <KeyRound className="w-3 h-3" />
-                <span>Prove score is within this range</span>
-              </p>
             </div>
           )}
 
           {proofType === 'tier' && (
             <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-lg border border-purple-200">
-              <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-purple-600" />
-                <span>Tier</span>
-                <Tooltip content="Select the reputation tier you want to prove membership in">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                </Tooltip>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Tier
               </label>
               <select
                 className="w-full h-10 px-3 rounded-md border border-input bg-white text-sm transition-all duration-300 focus:ring-2 focus:ring-purple-500"
                 value={tier}
                 onChange={(e) => setTier(e.target.value)}
               >
-                <option value="bronze">Bronze (0-300)</option>
-                <option value="silver">Silver (300-600)</option>
-                <option value="gold">Gold (600-800)</option>
-                <option value="platinum">Platinum (800-1000)</option>
+                <option value="bronze">Bronze</option>
+                <option value="silver">Silver</option>
+                <option value="gold">Gold</option>
+                <option value="platinum">Platinum</option>
               </select>
-              <p className="text-xs text-purple-700 mt-2 flex items-center space-x-1">
-                <CheckCircle className="w-3 h-3" />
-                <span>Prove membership in this tier</span>
-              </p>
             </div>
           )}
 
           {proofType === 'stake' && (
             <div className="bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-lg border border-yellow-200">
-              <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center space-x-2">
-                <Lock className="w-4 h-4 text-yellow-600" />
-                <span>Minimum Stake (wei)</span>
-                <Tooltip content="Set the minimum stake threshold. The proof will confirm that your stake meets or exceeds this amount">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                </Tooltip>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Minimum Stake (wei)
               </label>
               <Input
                 placeholder="1000000000000000000"
@@ -351,10 +296,6 @@ export function ZKProofs() {
                 onChange={(e) => setMinStake(e.target.value)}
                 className="bg-white"
               />
-              <p className="text-xs text-yellow-700 mt-2 flex items-center space-x-1">
-                <Lock className="w-3 h-3" />
-                <span>Prove stake is above this minimum</span>
-              </p>
             </div>
           )}
 
@@ -400,7 +341,6 @@ export function ZKProofs() {
                         </div>
                       )}
                     </CardTitle>
-                    <CardDescription>Your zero-knowledge proof is ready</CardDescription>
                   </div>
                 </div>
                 {proof.valid && (
@@ -474,24 +414,6 @@ export function ZKProofs() {
                 </pre>
               </div>
 
-              <div className="bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border border-blue-200 rounded-xl p-5 hover-lift">
-                <div className="flex items-start space-x-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Shield className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="text-sm">
-                    <p className="font-semibold text-gray-900 mb-1 flex items-center space-x-2">
-                      <Sparkles className="w-4 h-4 text-purple-600" />
-                      <span>Privacy Preserved</span>
-                    </p>
-                    <p className="text-gray-700 leading-relaxed">
-                      This proof verifies your claim without revealing the actual values.
-                      Share this proof to prove your eligibility while maintaining privacy.
-                      The proof uses cryptographic commitments to ensure data integrity.
-                    </p>
-                  </div>
-                </div>
-              </div>
             </CardContent>
           </Card>
 
@@ -569,81 +491,6 @@ export function ZKProofs() {
         </Card>
       )}
 
-      {/* Info Section */}
-      <Card className="hover-lift animate-scaleIn bg-gradient-to-br from-white via-purple-50/20 to-pink-50/20">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Shield className="w-5 h-5 text-purple-600" />
-            <span>About Zero-Knowledge Proofs</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="prose prose-sm max-w-none">
-            <p className="text-gray-700 leading-relaxed mb-4">
-              Zero-knowledge proofs allow you to prove statements about your data without
-              revealing the actual data. For example, you can prove your reputation score
-              is above 500 without revealing your exact score.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200 hover-lift">
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Shield className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 mb-1">Privacy</p>
-                    <p className="text-sm text-gray-700">
-                      Your actual scores and sensitive data remain completely confidential
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200 hover-lift">
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 mb-1">Verifiable</p>
-                    <p className="text-sm text-gray-700">
-                      Proofs can be independently verified by anyone without trusted parties
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-lg p-4 border border-yellow-200 hover-lift">
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 mb-1">Time-limited</p>
-                    <p className="text-sm text-gray-700">
-                      Proofs expire automatically to prevent unauthorized reuse and replay attacks
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-4 border border-purple-200 hover-lift">
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Sparkles className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 mb-1">Cryptographic</p>
-                    <p className="text-sm text-gray-700">
-                      Uses advanced cryptography to ensure mathematical soundness and security
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }
