@@ -11,6 +11,7 @@ import { pagerankService } from './pagerank.service';
 import { sybilDetectionService } from './sybil-detection.service';
 import { web3Service } from './web3.service';
 import { dkgService } from './dkg.service';
+import { communityVouchingService } from './community-vouching.service';
 import { ethers } from 'ethers';
 
 export interface ComprehensiveReputationScore {
@@ -81,8 +82,8 @@ export class ComprehensiveReputationService {
     options: Partial<ReputationCalculationOptions> = {}
   ): Promise<ComprehensiveReputationScore> {
     const opts: ReputationCalculationOptions = {
-      useGuardianData: options.useGuardianData ?? true,
-      calculatePageRank: options.calculatePageRank ?? true,
+      useGuardianData: options.useGuardianData ?? false,  // Disabled - Guardian MCP unavailable, uses real on-chain data only
+      calculatePageRank: options.calculatePageRank ?? false,  // Disabled - requires Guardian data
       runSybilDetection: options.runSybilDetection ?? true,
       publishToDKG: options.publishToDKG ?? false,
       forceRefresh: options.forceRefresh ?? false,
@@ -144,7 +145,12 @@ export class ComprehensiveReputationService {
       const onchainScore = await this.calculateOnchainScore(address);
       dataSources.push('Blockchain Analysis');
 
-      // Step 6: Run Sybil detection
+      // Step 6: Get community vouching boost
+      logger.info('🤝 Checking community vouches...');
+      const vouchingBoost = communityVouchingService.getReputationBoost(address);
+      dataSources.push('Community Vouching');
+
+      // Step 7: Run Sybil detection
       let sybilRiskScore = 0;
       let sybilRiskLevel: 'low' | 'medium' | 'high' | 'critical' = 'low';
       let isFlagged = false;
@@ -158,13 +164,14 @@ export class ComprehensiveReputationService {
         dataSources.push('Sybil Detection');
       }
 
-      // Step 7: Calculate composite final score
+      // Step 8: Calculate composite final score
       const finalScore = this.calculateFinalScore({
         pagerankScore,
         stakingScore,
         onchainScore,
         socialScore,
         sybilRiskScore,
+        vouchingBoost,
       });
 
       // Step 8: Build comprehensive result
@@ -184,8 +191,8 @@ export class ComprehensiveReputationService {
         stakingDetails: {
           tracStaked: ethers.formatEther(stakingInfo.tracAmount),
           neuroStaked: ethers.formatEther(stakingInfo.neuroAmount),
-          tier: stakingInfo.tier,
-          lockUntil: Number(stakingInfo.lockUntil),
+          tier: String(stakingInfo.tier),
+          lockUntil: Number(stakingInfo.unlockedAt),
         },
         graphMetrics,
         lastUpdated: Date.now(),
@@ -332,7 +339,7 @@ export class ComprehensiveReputationService {
     try {
       const result = await graphIngestionService.ingestGuardianData({
         platforms: ['twitter', 'reddit', 'tiktok', 'youtube'],
-        limit: 10000,
+        limit: 100, // Reduced for faster response when using mock data
         mapToAddresses: true,
       });
 
@@ -446,7 +453,7 @@ export class ComprehensiveReputationService {
   /**
    * Calculate final composite score
    * Weights: PageRank 30%, Staking 30%, Social 20%, OnChain 20%
-   * Apply Sybil penalty if flagged
+   * Apply Sybil penalty and community vouching boost
    */
   private calculateFinalScore(scores: {
     pagerankScore: number;
@@ -454,6 +461,7 @@ export class ComprehensiveReputationService {
     socialScore: number;
     onchainScore: number;
     sybilRiskScore: number;
+    vouchingBoost?: number;
   }): number {
     const {
       pagerankScore,
@@ -461,6 +469,7 @@ export class ComprehensiveReputationService {
       socialScore,
       onchainScore,
       sybilRiskScore,
+      vouchingBoost = 0,
     } = scores;
 
     // Weighted combination
@@ -469,6 +478,9 @@ export class ComprehensiveReputationService {
       stakingScore * 0.30 +
       socialScore * 0.20 +
       onchainScore * 0.20;
+
+    // Apply community vouching boost (directly adds points, max 80)
+    finalScore += Math.min(vouchingBoost, 80);
 
     // Apply Sybil penalty
     if (sybilRiskScore > 0) {

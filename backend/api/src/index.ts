@@ -13,6 +13,12 @@ import { rateLimiter } from './middleware/rateLimiter';
 dotenv.config(); // Load from current directory first
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') }); // Try parent directory
 
+// Fix BigInt JSON serialization issue
+// This allows BigInt values to be serialized as strings in JSON responses
+(BigInt.prototype as any).toJSON = function() {
+  return this.toString();
+};
+
 // Global error handlers to prevent crashes from unhandled promises
 process.on('unhandledRejection', (reason: any, promise) => {
   // Check if it's the ENS error from NeuroWeb testnet (which doesn't support ENS)
@@ -35,7 +41,6 @@ process.on('uncaughtException', (error) => {
 // Import routes
 import reputationRoutes from './routes/reputation.routes';
 import stakingRoutes from './routes/staking.routes';
-import bridgeRoutes from './routes/bridge.routes';
 import healthRoutes from './routes/health.routes';
 import eventsRoutes from './routes/events.routes';
 import sybilRoutes from './routes/sybil.routes';
@@ -45,6 +50,9 @@ import zkproofRoutes from './routes/zkproof.routes';
 import ingestionRoutes from './routes/ingestion.routes';
 import dkgRoutes from './routes/dkg.routes';
 import premiumRoutes from './routes/premium.routes';
+import mcpRoutes from './routes/mcp.routes';
+import oracleRoutes from './routes/oracle.routes';
+import vouchingRoutes from './routes/vouching.routes';
 
 // Import services
 import { eventsService } from './services/events.service';
@@ -65,7 +73,6 @@ app.use(rateLimiter);
 // Routes
 app.use('/api/v1/reputation', reputationRoutes);
 app.use('/api/v1/staking', stakingRoutes);
-app.use('/api/v1/bridge', bridgeRoutes);
 app.use('/api/v1/events', eventsRoutes);
 app.use('/api/v1/sybil', sybilRoutes);
 app.use('/api/v1/slashing', slashingRoutes);
@@ -74,6 +81,9 @@ app.use('/api/v1/zkproof', zkproofRoutes);
 app.use('/api/v1/ingestion', ingestionRoutes);
 app.use('/api/v1/dkg', dkgRoutes);
 app.use('/api/v1/premium', premiumRoutes);
+app.use('/api/v1/mcp', mcpRoutes);
+app.use('/api/v1/oracle', oracleRoutes);
+app.use('/api/v1/vouching', vouchingRoutes);
 app.use('/health', healthRoutes);
 
 // Error handling
