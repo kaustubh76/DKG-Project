@@ -226,7 +226,7 @@ export const premiumApi = {
 export const ingestionApi = {
   // Ingest Guardian social graph data
   ingestData: (platforms: string[], limit: number = 1000, mapToAddresses: boolean = true) =>
-    api.post('/ingestion/ingest', { platforms, limit, mapToAddresses }),
+    api.post('/ingestion/guardian', { platforms, limit, mapToAddresses }),
 
   // Get ingestion statistics
   getStats: () =>
@@ -234,7 +234,16 @@ export const ingestionApi = {
 
   // Clear graph data
   clearGraph: () =>
-    api.post('/ingestion/clear'),
+    api.delete('/ingestion/clear'),
+
+  // Check Guardian MCP health
+  checkHealth: () =>
+    api.get('/ingestion/guardian/health'),
+}
+
+// Export apiService for use in components
+export const apiService = {
+  baseURL: API_ROOT_URL,
 }
 
 export default api

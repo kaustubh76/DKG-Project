@@ -92,13 +92,6 @@ export function SybildDetection() {
 
   const COLORS = ['#667eea', '#764ba2', '#0093E9', '#80D0C7', '#FA8BFF']
 
-  const riskFactorTooltips = {
-    transactionPatterns: 'Analyzes frequency, timing, and patterns in wallet transactions to identify suspicious behavior',
-    accountAge: 'Evaluates how long the account has been active - newer accounts may have higher risk',
-    activity: 'Measures balance distribution and overall account activity levels',
-    clustering: 'Detects if the account interacts with known clusters of suspicious wallets',
-    behavior: 'Compares behavior patterns with known sybil attack signatures',
-  }
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -107,9 +100,6 @@ export function SybildDetection() {
         <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           Sybil Detection
         </h1>
-        <p className="text-gray-600 mt-1">
-          AI-powered analysis to detect suspicious accounts
-        </p>
       </div>
 
       {/* Search */}
@@ -241,15 +231,7 @@ export function SybildDetection() {
           {/* Risk Score */}
           <Card className="hover-lift animate-scaleIn">
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <span>Risk Assessment</span>
-                <Tooltip content="Comprehensive analysis based on multiple risk factors including transaction patterns, account age, and behavior analysis">
-                  <HelpCircle className="w-4 h-4 text-gray-400" />
-                </Tooltip>
-              </CardTitle>
-              <CardDescription>
-                AI-powered analysis based on 7 risk factors
-              </CardDescription>
+              <CardTitle>Risk Assessment</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
@@ -327,12 +309,7 @@ export function SybildDetection() {
                 </div>
 
                 <div className="text-right p-4 rounded-lg bg-gradient-to-br from-blue-50 to-purple-50">
-                  <div className="text-sm text-gray-500 flex items-center justify-end space-x-1">
-                    <span>Confidence</span>
-                    <Tooltip content="How confident our AI model is about this risk assessment">
-                      <HelpCircle className="w-3 h-3 text-gray-400" />
-                    </Tooltip>
-                  </div>
+                  <div className="text-sm text-gray-500">Confidence</div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                     {report.confidence || 0}%
                   </div>
@@ -345,12 +322,7 @@ export function SybildDetection() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="hover-lift animate-slideInLeft">
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <span>Risk Factor Distribution</span>
-                  <Tooltip content="Visual breakdown of different risk factors contributing to the overall score">
-                    <HelpCircle className="w-4 h-4 text-gray-400" />
-                  </Tooltip>
-                </CardTitle>
+                <CardTitle>Risk Factors</CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -406,12 +378,7 @@ export function SybildDetection() {
 
             <Card className="hover-lift animate-slideInLeft" style={{ animationDelay: '0.1s' }}>
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <span>Detected Patterns</span>
-                  <Tooltip content="Suspicious patterns identified during the analysis">
-                    <HelpCircle className="w-4 h-4 text-gray-400" />
-                  </Tooltip>
-                </CardTitle>
+                <CardTitle>Detected Patterns</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
@@ -440,12 +407,7 @@ export function SybildDetection() {
           {/* Detailed Scores */}
           <Card className="hover-lift animate-scaleIn">
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <span>Detailed Analysis</span>
-                <Tooltip content="Individual risk factor scores and their contribution to the overall assessment">
-                  <HelpCircle className="w-4 h-4 text-gray-400" />
-                </Tooltip>
-              </CardTitle>
+              <CardTitle>Detailed Analysis</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -454,12 +416,7 @@ export function SybildDetection() {
                     <div className="p-2 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg">
                       <Activity className="w-4 h-4 text-white" />
                     </div>
-                    <Tooltip content={riskFactorTooltips.transactionPatterns}>
-                      <div className="text-sm text-gray-700 font-medium flex items-center space-x-1 cursor-help">
-                        <span>Transaction Patterns</span>
-                        <HelpCircle className="w-3 h-3 text-gray-400" />
-                      </div>
-                    </Tooltip>
+                    <div className="text-sm text-gray-700 font-medium">Transaction Patterns</div>
                   </div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
                     {report.factors?.transactionPatterns || 0}/100
@@ -479,12 +436,7 @@ export function SybildDetection() {
                     <div className="p-2 bg-gradient-to-br from-green-400 to-green-600 rounded-lg">
                       <Clock className="w-4 h-4 text-white" />
                     </div>
-                    <Tooltip content={riskFactorTooltips.accountAge}>
-                      <div className="text-sm text-gray-700 font-medium flex items-center space-x-1 cursor-help">
-                        <span>Account Age</span>
-                        <HelpCircle className="w-3 h-3 text-gray-400" />
-                      </div>
-                    </Tooltip>
+                    <div className="text-sm text-gray-700 font-medium">Account Age</div>
                   </div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-green-600 to-green-800 bg-clip-text text-transparent">
                     {report.factors?.accountAge || 0}/100
@@ -502,12 +454,7 @@ export function SybildDetection() {
                     <div className="p-2 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg">
                       <TrendingUp className="w-4 h-4 text-white" />
                     </div>
-                    <Tooltip content={riskFactorTooltips.activity}>
-                      <div className="text-sm text-gray-700 font-medium flex items-center space-x-1 cursor-help">
-                        <span>Activity Score</span>
-                        <HelpCircle className="w-3 h-3 text-gray-400" />
-                      </div>
-                    </Tooltip>
+                    <div className="text-sm text-gray-700 font-medium">Activity Score</div>
                   </div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">
                     {report.factors?.activity || 0}/100
@@ -525,12 +472,7 @@ export function SybildDetection() {
                     <div className="p-2 bg-gradient-to-br from-red-400 to-red-600 rounded-lg">
                       <AlertTriangle className="w-4 h-4 text-white" />
                     </div>
-                    <Tooltip content={riskFactorTooltips.clustering}>
-                      <div className="text-sm text-gray-700 font-medium flex items-center space-x-1 cursor-help">
-                        <span>Clustering Risk</span>
-                        <HelpCircle className="w-3 h-3 text-gray-400" />
-                      </div>
-                    </Tooltip>
+                    <div className="text-sm text-gray-700 font-medium">Clustering Risk</div>
                   </div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-red-600 to-red-800 bg-clip-text text-transparent">
                     {report.factors?.clustering || 0}/100
@@ -553,17 +495,9 @@ export function SybildDetection() {
         <Card className="hover-lift animate-scaleIn">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <div className="p-2 bg-gradient-to-br from-red-400 to-red-600 rounded-lg">
-                <AlertTriangle className="w-5 h-5 text-white" />
-              </div>
+              <AlertTriangle className="w-5 h-5 text-red-600" />
               <span>High Risk Accounts</span>
-              <Tooltip content="Accounts flagged with risk scores above 70% threshold">
-                <HelpCircle className="w-4 h-4 text-gray-400" />
-              </Tooltip>
             </CardTitle>
-            <CardDescription>
-              Accounts with risk score above 70%
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">

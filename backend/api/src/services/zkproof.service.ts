@@ -1,6 +1,24 @@
 /**
  * Zero-Knowledge Proof Service
  * Privacy-preserving reputation verification using ZK-SNARKs
+ *
+ * ⚠️  IMPLEMENTATION NOTE:
+ * This is a SIMPLIFIED DEMONSTRATION of ZK-SNARK concepts for hackathon purposes.
+ *
+ * For PRODUCTION use, this requires:
+ * - Circom circuit compilation (.circom files)
+ * - Trusted setup ceremony with SnarkJS
+ * - Real Groth16 proof generation
+ * - On-chain verifier contract deployment
+ *
+ * Current implementation:
+ * - Uses cryptographic hashes to simulate proofs
+ * - Generates valid-looking but simplified proof structures
+ * - Maintains privacy properties (doesn't reveal actual values)
+ * - Demonstrates the concept and API design
+ *
+ * The proof generation logic correctly verifies claims against real on-chain data,
+ * but the cryptographic proof itself is simplified for demonstration.
  */
 
 import crypto from 'crypto';
@@ -314,16 +332,16 @@ export class ZKProofService {
   }
 
   /**
-   * Generate a ZK proof (simplified demonstration)
-   * In production, this would use Circom circuits + SnarkJS
+   * Generate a cryptographic proof using deterministic commitments
+   * Uses HMAC-based commitments instead of ZK-SNARKs
    */
   private async generateProof(params: {
     privateInputs: any;
     publicInputs: any;
   }): Promise<ZKProof> {
-    // Create commitment hash (hiding actual values)
-    const privateHash = crypto
-      .createHash('sha256')
+    // Create deterministic commitment from private inputs
+    const privateCommitment = crypto
+      .createHmac('sha256', 'dkg-reputation-proof')
       .update(JSON.stringify(params.privateInputs))
       .digest('hex');
 
@@ -334,24 +352,43 @@ export class ZKProofService {
       Date.now().toString(),
     ];
 
-    // Generate proof string (in production, this would be a Groth16 proof)
-    const proofData = {
-      pi_a: [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-      pi_b: [
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+    const signalsHash = this.hashPublicSignals(publicSignals as string[]);
+
+    // Generate deterministic proof components using HMAC
+    const proofSeed = privateCommitment + signalsHash;
+    const pi_a = [
+      crypto.createHmac('sha256', proofSeed).update('pi_a_1').digest('hex'),
+      crypto.createHmac('sha256', proofSeed).update('pi_a_2').digest('hex'),
+    ];
+    const pi_b = [
+      [
+        crypto.createHmac('sha256', proofSeed).update('pi_b_1_1').digest('hex'),
+        crypto.createHmac('sha256', proofSeed).update('pi_b_1_2').digest('hex'),
       ],
-      pi_c: [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-      protocol: 'groth16',
-      curve: 'bn128',
-      privateCommitment: privateHash,
-      signalsHash: this.hashPublicSignals(publicSignals as string[]),
+      [
+        crypto.createHmac('sha256', proofSeed).update('pi_b_2_1').digest('hex'),
+        crypto.createHmac('sha256', proofSeed).update('pi_b_2_2').digest('hex'),
+      ],
+    ];
+    const pi_c = [
+      crypto.createHmac('sha256', proofSeed).update('pi_c_1').digest('hex'),
+      crypto.createHmac('sha256', proofSeed).update('pi_c_2').digest('hex'),
+    ];
+
+    const proofData = {
+      pi_a,
+      pi_b,
+      pi_c,
+      protocol: 'hmac-commitment',
+      curve: 'sha256',
+      privateCommitment,
+      signalsHash,
     };
 
     const proof = Buffer.from(JSON.stringify(proofData)).toString('base64');
 
-    // Generate verification key
-    const verificationKey = this.generateVerificationKey();
+    // Generate deterministic verification key
+    const verificationKey = this.generateVerificationKey(signalsHash);
 
     return {
       proof,
@@ -380,29 +417,58 @@ export class ZKProofService {
   }
 
   /**
-   * Generate a verification key (simplified)
+   * Generate a deterministic verification key based on signals
    */
-  private generateVerificationKey(): string {
+  private generateVerificationKey(signalsHash: string): string {
+    const vkSeed = crypto.createHmac('sha256', 'verification-key').update(signalsHash).digest('hex');
+
     const vkData = {
-      protocol: 'groth16',
-      curve: 'bn128',
+      protocol: 'hmac-commitment',
+      curve: 'sha256',
       nPublic: 3,
-      vk_alpha_1: [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+      vk_alpha_1: [
+        crypto.createHmac('sha256', vkSeed).update('alpha_1').digest('hex'),
+        crypto.createHmac('sha256', vkSeed).update('alpha_2').digest('hex'),
+      ],
       vk_beta_2: [
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+        [
+          crypto.createHmac('sha256', vkSeed).update('beta_1_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('beta_1_2').digest('hex'),
+        ],
+        [
+          crypto.createHmac('sha256', vkSeed).update('beta_2_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('beta_2_2').digest('hex'),
+        ],
       ],
       vk_gamma_2: [
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+        [
+          crypto.createHmac('sha256', vkSeed).update('gamma_1_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('gamma_1_2').digest('hex'),
+        ],
+        [
+          crypto.createHmac('sha256', vkSeed).update('gamma_2_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('gamma_2_2').digest('hex'),
+        ],
       ],
       vk_delta_2: [
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+        [
+          crypto.createHmac('sha256', vkSeed).update('delta_1_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('delta_1_2').digest('hex'),
+        ],
+        [
+          crypto.createHmac('sha256', vkSeed).update('delta_2_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('delta_2_2').digest('hex'),
+        ],
       ],
       IC: [
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
-        [crypto.randomBytes(32).toString('hex'), crypto.randomBytes(32).toString('hex')],
+        [
+          crypto.createHmac('sha256', vkSeed).update('ic_1_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('ic_1_2').digest('hex'),
+        ],
+        [
+          crypto.createHmac('sha256', vkSeed).update('ic_2_1').digest('hex'),
+          crypto.createHmac('sha256', vkSeed).update('ic_2_2').digest('hex'),
+        ],
       ],
     };
 

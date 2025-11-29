@@ -1,0 +1,65 @@
+{
+  "name": "reputation-intelligence-mcp",
+  "version": "1.0.0",
+  "description": "Advanced Reputation Intelligence MCP Agent for DKG Edge Node - AI-powered sybil detection, reputation scoring, and governance recommendations",
+  "type": "mcp-agent",
+  "author": "DKG Reputation Team",
+  "license": "Apache-2.0",
+  "main": "dist/index.js",
+  "capabilities": {
+    "agents": [
+      {
+        "name": "sybil-detector",
+        "description": "AI agent that detects sybil attacks and fake identities using on-chain behavior patterns",
+        "tools": ["blockchain-analyzer", "graph-processor", "ai-inference"]
+      },
+      {
+        "name": "reputation-scorer",
+        "description": "Calculates multi-dimensional reputation scores from DKG knowledge assets",
+        "tools": ["blockchain-analyzer", "dkg-query", "ai-inference"]
+      },
+      {
+        "name": "zk-proof-generator",
+        "description": "Generates zero-knowledge proofs for reputation claims without revealing sensitive data",
+        "tools": ["zk-circuit", "blockchain-verifier"]
+      },
+      {
+        "name": "governance-advisor",
+        "description": "AI-powered governance recommendations based on reputation and historical voting patterns",
+        "tools": ["dkg-query", "ai-inference", "graph-processor"]
+      }
+    ],
+    "tools": [
+      "blockchain-analyzer",
+      "graph-processor",
+      "ai-inference",
+      "dkg-query",
+      "zk-circuit",
+      "blockchain-verifier"
+    ]
+  },
+  "config": {
+    "dkg": {
+      "endpoint": "https://v6-dkg-testnet.origin-trail.network",
+      "blockchain": "otp:2043",
+      "port": 8200
+    },
+    "ai": {
+      "model": "claude-3-sonnet",
+      "temperature": 0.7,
+      "maxTokens": 4096
+    },
+    "reputation": {
+      "stakingContract": "0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68",
+      "tracToken": "0xFfFFFFff00000000000000000000000000000001",
+      "minReputationScore": 500,
+      "sybilThreshold": 0.75
+    }
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.0",
+    "dkg.js": "^6.0.0",
+    "ethers": "^6.0.0",
+    "snarkjs": "^0.7.0"
+  }
+}

@@ -18,9 +18,9 @@ export const NETWORKS = {
 
 export const CONTRACT_ADDRESSES = {
   sepolia: {
-    // PRODUCTION ADDRESSES - NO MOCKS!
-    tracToken: process.env.TRAC_TOKEN_ADDRESS || '0xFfFFFFff00000000000000000000000000000001', // REAL TRAC (XC20)
-    reputationStaking: process.env.REPUTATION_STAKING_ADDRESS || '0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68', // V2 Production
+    // PRODUCTION ADDRESSES - NO MOCKS! HARDCODED TO ENSURE CORRECTNESS
+    tracToken: '0xFfFFFFff00000000000000000000000000000001', // REAL TRAC (XC20)
+    reputationStaking: '0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68', // V2 Production
   },
   mainnet: {
     tracToken: process.env.MAINNET_TRAC_TOKEN_ADDRESS || '',

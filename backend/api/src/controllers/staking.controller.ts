@@ -81,11 +81,12 @@ export class StakingController {
       res.json({
         success: true,
         data: {
-          totalStaked: overview.totalStaked,
-          totalUsers: overview.totalUsers || 0,
-          totalStakers: overview.totalUsers || 0, // Alias for frontend compatibility
+          totalStaked: overview.totalTracStaked, // Use the correct field from StakingOverview
+          totalNeuroStaked: overview.totalNeuroStaked,
+          totalUsers: overview.totalStakers || 0, // Use totalStakers from StakingOverview
+          totalStakers: overview.totalStakers || 0,
           averageStake: overview.averageStake || '0',
-          tierDistribution: overview.tierDistribution || {},
+          tierDistribution: {},
           apy: null, // APY calculation requires time-series data - to be implemented with rewards tracking
           lastUpdated: new Date().toISOString(),
         },

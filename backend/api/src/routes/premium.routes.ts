@@ -39,8 +39,8 @@ router.get(
       logger.info(`📊 Premium request: Comprehensive reputation for ${address}`);
 
       const reputation = await comprehensiveReputationService.calculateReputation(address, {
-        useGuardianData: true,
-        calculatePageRank: true,
+        useGuardianData: false,  // Disabled - Guardian MCP requires configuration
+        calculatePageRank: false, // Disabled - requires Guardian data
         runSybilDetection: true,
         publishToDKG: false,
         forceRefresh: true,

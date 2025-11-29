@@ -15,6 +15,7 @@
     "format": "prettier --write \"src/**/*.ts\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.0",
     "@modelcontextprotocol/sdk": "^1.22.0",
     "@polkadot/api": "^10.0.0",
     "@types/socket.io": "^3.0.1",

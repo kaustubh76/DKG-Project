@@ -146,9 +146,6 @@ export function Reputation() {
         <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           Reputation
         </h1>
-        <p className="text-gray-600 mt-1">
-          Check reputation scores and track history
-        </p>
       </div>
 
       {/* Search */}
@@ -198,9 +195,6 @@ export function Reputation() {
                   <CardTitle className="text-sm font-medium text-gray-500">
                     Overall Score
                   </CardTitle>
-                  <Tooltip content="Your overall reputation score calculated from all activities and contributions">
-                    <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-                  </Tooltip>
                 </div>
                 <div className="p-2 bg-gradient-to-br from-green-400 to-emerald-600 rounded-lg">
                   <Target className="h-4 w-4 text-white" />
@@ -268,9 +262,6 @@ export function Reputation() {
                   <CardTitle className="text-sm font-medium text-gray-500">
                     Rank
                   </CardTitle>
-                  <Tooltip content="Your position in the global reputation leaderboard">
-                    <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-                  </Tooltip>
                 </div>
                 <div className="p-2 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg">
                   <Award className="h-4 w-4 text-white" />
@@ -299,9 +290,6 @@ export function Reputation() {
                   <CardTitle className="text-sm font-medium text-gray-500">
                     Activity
                   </CardTitle>
-                  <Tooltip content="Total number of interactions and contributions to the network">
-                    <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-                  </Tooltip>
                 </div>
                 <div className="p-2 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-lg">
                   <Activity className="h-4 w-4 text-white" />
@@ -327,12 +315,7 @@ export function Reputation() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="hover-lift animate-scaleIn bg-gradient-to-br from-white via-purple-50/20 to-pink-50/20">
               <CardHeader className="flex flex-row items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <CardTitle>Score Breakdown</CardTitle>
-                  <Tooltip content="Visual representation of your reputation across different metrics">
-                    <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-                  </Tooltip>
-                </div>
+                <CardTitle>Score Breakdown</CardTitle>
                 <Zap className="w-5 h-5 text-purple-600" />
               </CardHeader>
               <CardContent>
@@ -369,12 +352,7 @@ export function Reputation() {
 
             <Card className="hover-lift animate-scaleIn bg-gradient-to-br from-white via-blue-50/20 to-cyan-50/20" style={{ animationDelay: '0.1s' }}>
               <CardHeader className="flex flex-row items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <CardTitle>Score History</CardTitle>
-                  <Tooltip content="Track how your reputation score has changed over time">
-                    <HelpCircle className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
-                  </Tooltip>
-                </div>
+                <CardTitle>Score History</CardTitle>
                 <TrendingUp className="w-5 h-5 text-blue-600" />
               </CardHeader>
               <CardContent>
@@ -432,12 +410,7 @@ export function Reputation() {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="text-sm text-gray-500 font-medium">Base Reputation</div>
-                    <Tooltip content="Your core reputation score before any multipliers or bonuses are applied">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
-                  </div>
+                  <div className="text-sm text-gray-500 font-medium">Base Reputation</div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
                     {score.baseReputation || 0}
                   </div>
@@ -450,12 +423,7 @@ export function Reputation() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="text-sm text-gray-500 font-medium">Stake Weight</div>
-                    <Tooltip content="Bonus reputation earned from staking tokens in the network">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
-                  </div>
+                  <div className="text-sm text-gray-500 font-medium">Stake Weight</div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent">
                     {score.stakeWeight || 0}%
                   </div>
@@ -468,12 +436,7 @@ export function Reputation() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="text-sm text-gray-500 font-medium">Tier Multiplier</div>
-                    <Tooltip content="Reputation multiplier based on your current tier level">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
-                  </div>
+                  <div className="text-sm text-gray-500 font-medium">Tier Multiplier</div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                     {score.multiplier || 1}x
                   </div>
@@ -483,12 +446,7 @@ export function Reputation() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="text-sm text-gray-500 font-medium">Final Score</div>
-                    <Tooltip content="Your total reputation after applying all multipliers and bonuses">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600 cursor-help" />
-                    </Tooltip>
-                  </div>
+                  <div className="text-sm text-gray-500 font-medium">Final Score</div>
                   <div className="text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
                     {score.finalReputation || score.score || 0}
                   </div>

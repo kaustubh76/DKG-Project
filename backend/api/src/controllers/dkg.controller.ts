@@ -16,17 +16,19 @@ export class DKGController {
    * POST /api/v1/dkg/publish
    * Publish reputation to DKG as Knowledge Asset
    */
-  async publishReputation(req: Request, res: Response) {
+  async publishReputation(req: Request, res: Response): Promise<void> {
     try {
       const { address } = req.body;
 
       if (!address) {
-        return res.status(400).json({ error: 'Address required' });
+        res.status(400).json({ error: 'Address required' });
+        return;
       }
 
       // Validate Ethereum address format
       if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
-        return res.status(400).json({ error: 'Invalid Ethereum address' });
+        res.status(400).json({ error: 'Invalid Ethereum address' });
+        return;
       }
 
       logger.info(`Publishing reputation for ${address} to DKG`);
@@ -38,10 +40,10 @@ export class DKGController {
       const ual = await dkgService.createReputationAsset({
         address: reputation.address,
         baseScore: reputation.baseScore,
-        pagerankScore: reputation.pagerankScore || 0,
-        stakingTier: reputation.stakingTier,
+        pagerankScore: 0,
+        stakingTier: String(reputation.stakingTier),
         effectiveScore: reputation.effectiveScore,
-        sybilProbability: reputation.sybilProbability || 0,
+        sybilProbability: 0,
         breakdown: reputation.breakdown,
       });
 
@@ -64,12 +66,13 @@ export class DKGController {
    * GET /api/v1/dkg/query/:address
    * Query reputation from DKG by Ethereum address
    */
-  async queryByAddress(req: Request, res: Response) {
+  async queryByAddress(req: Request, res: Response): Promise<void> {
     try {
       const { address } = req.params;
 
       if (!address) {
-        return res.status(400).json({ error: 'Address required' });
+        res.status(400).json({ error: 'Address required' });
+        return;
       }
 
       logger.info(`Querying DKG for address ${address}`);
@@ -95,17 +98,18 @@ export class DKGController {
    * GET /api/v1/dkg/asset/:ual
    * Get specific asset by UAL
    */
-  async getAsset(req: Request, res: Response) {
+  async getAsset(req: Request, res: Response): Promise<void> {
     try {
       const { ual } = req.params;
 
       if (!ual) {
-        return res.status(400).json({ error: 'UAL required' });
+        res.status(400).json({ error: 'UAL required' });
+        return;
       }
 
       logger.info(`Fetching asset: ${ual}`);
 
-      const asset = await dkgService.getReputationAsset(ual);
+      const asset = await dkgService.getAsset(ual);
 
       res.json({
         success: true,
@@ -124,22 +128,24 @@ export class DKGController {
    * POST /api/v1/dkg/bulk-publish
    * Publish multiple reputations at once
    */
-  async bulkPublish(req: Request, res: Response) {
+  async bulkPublish(req: Request, res: Response): Promise<void> {
     try {
       const { addresses } = req.body;
 
       if (!Array.isArray(addresses) || addresses.length === 0) {
-        return res.status(400).json({ error: 'Array of addresses required' });
+        res.status(400).json({ error: 'Array of addresses required' });
+        return;
       }
 
       if (addresses.length > 100) {
-        return res.status(400).json({ error: 'Maximum 100 addresses allowed' });
+        res.status(400).json({ error: 'Maximum 100 addresses allowed' });
+        return;
       }
 
       logger.info(`Bulk publishing ${addresses.length} reputations to DKG`);
 
-      const results = [];
-      const errors = [];
+      const results: Array<{ address: string; ual: string; score: number }> = [];
+      const errors: Array<{ address: string; error: string }> = [];
 
       for (const address of addresses) {
         try {
@@ -150,10 +156,10 @@ export class DKGController {
           const ual = await dkgService.createReputationAsset({
             address: reputation.address,
             baseScore: reputation.baseScore,
-            pagerankScore: reputation.pagerankScore || 0,
-            stakingTier: reputation.stakingTier,
+            pagerankScore: 0,
+            stakingTier: String(reputation.stakingTier),
             effectiveScore: reputation.effectiveScore,
-            sybilProbability: reputation.sybilProbability || 0,
+            sybilProbability: 0,
             breakdown: reputation.breakdown,
           });
 
@@ -188,16 +194,16 @@ export class DKGController {
 
   /**
    * GET /api/v1/dkg/assets
-   * List all Knowledge Assets (mock mode only)
+   * List all Knowledge Assets - returns stats since full listing requires SPARQL
    */
-  async listAssets(req: Request, res: Response) {
+  async listAssets(_req: Request, res: Response): Promise<void> {
     try {
-      const assets = await dkgService.getAllAssets();
+      const stats = dkgService.getStats();
 
       res.json({
         success: true,
-        assets,
-        count: assets.length,
+        message: 'Use SPARQL queries to list assets',
+        stats,
       });
     } catch (error) {
       logger.error('Error listing assets:', error);
@@ -212,7 +218,7 @@ export class DKGController {
    * GET /api/v1/dkg/stats
    * Get DKG service statistics
    */
-  async getStats(req: Request, res: Response) {
+  async getStats(_req: Request, res: Response): Promise<void> {
     try {
       const stats = dkgService.getStats();
 
@@ -233,18 +239,19 @@ export class DKGController {
    * POST /api/v1/dkg/update/:ual
    * Update existing Knowledge Asset
    */
-  async updateAsset(req: Request, res: Response) {
+  async updateAsset(req: Request, res: Response): Promise<void> {
     try {
       const { ual } = req.params;
       const updateData = req.body;
 
       if (!ual) {
-        return res.status(400).json({ error: 'UAL required' });
+        res.status(400).json({ error: 'UAL required' });
+        return;
       }
 
       logger.info(`Updating asset: ${ual}`);
 
-      const updatedUAL = await dkgService.updateReputationAsset(ual, updateData);
+      const updatedUAL = await dkgService.updateAsset(ual, updateData);
 
       res.json({
         success: true,

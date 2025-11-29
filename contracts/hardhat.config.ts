@@ -31,7 +31,7 @@ const config: HardhatUserConfig = {
     neurowebTestnet: {
       url: "https://lofar-testnet.origin-trail.network",
       accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [],
-      chainId: 2043,
+      chainId: 20430,
       gasPrice: "auto",
     },
     baseSepolia: {

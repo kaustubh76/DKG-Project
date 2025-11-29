@@ -11,8 +11,13 @@ export function getErrorMessage(error: any): string {
     return error
   }
 
-  // Try to extract from Axios error response
-  if (error?.response?.data?.error) {
+  // Try to extract from Axios error response - check nested error.message first
+  if (error?.response?.data?.error?.message) {
+    return error.response.data.error.message
+  }
+
+  // Try error as a string
+  if (error?.response?.data?.error && typeof error.response.data.error === 'string') {
     return error.response.data.error
   }
 

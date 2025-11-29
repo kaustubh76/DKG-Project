@@ -13,15 +13,19 @@ const ERC20_ABI = [
   'event Approval(address indexed owner, address indexed spender, uint256 value)',
 ]
 
-// Reputation Staking Contract ABI (partial)
+// Reputation Staking Contract V2 ABI - PRODUCTION with Native NEURO Support
 const STAKING_ABI = [
-  'function stake(uint256 _tracAmount, uint256 _neuroAmount) external',
+  // V2 Stake Function - PAYABLE (accepts native NEURO via msg.value)
+  'function stake(uint256 _tracAmount) external payable',
   'function unstake() external',
   'function emergencyUnstake() external',
   'function stakes(address) view returns (uint256 tracAmount, uint256 neuroAmount, uint256 stakedAt, uint256 unlockedAt, uint8 tier, uint256 reputationBoost, bool isSlashed)',
   'function getEffectiveReputation(address _user) view returns (uint256)',
   'function getStakingTier(address _user) view returns (uint8)',
   'function getTotalStaked(address _user) view returns (uint256)',
+  'function totalTracStaked() view returns (uint256)',
+  'function totalNeuroStaked() view returns (uint256)',
+  'function totalStakers() view returns (uint256)',
   'event Staked(address indexed user, uint256 tracAmount, uint256 neuroAmount, uint8 tier, uint256 timestamp)',
   'event Unstaked(address indexed user, uint256 tracAmount, uint256 neuroAmount, uint256 timestamp)',
 ]
@@ -30,12 +34,12 @@ const STAKING_ABI = [
 export const NETWORKS = {
   // Testnets (for development)
   neurowebTestnet: {
-    chainId: '0x4FDE', // 20430
+    chainId: '0x7FB', // 2043 (CORRECT - not 20430!)
     chainName: 'NeuroWeb Testnet',
     nativeCurrency: {
       name: 'MNEURO',
       symbol: 'MNEURO',
-      decimals: 18,
+      decimals: 18, // MetaMask requires 18, we handle actual 12 decimal conversion in code
     },
     rpcUrls: ['https://lofar-testnet.origin-trail.network'],
     blockExplorerUrls: ['https://neuroweb-testnet.subscan.io/'],
@@ -70,7 +74,7 @@ export const NETWORKS = {
     nativeCurrency: {
       name: 'NEURO',
       symbol: 'NEURO',
-      decimals: 18,
+      decimals: 18, // MetaMask requires 18, we handle actual 12 decimal conversion in code
     },
     rpcUrls: ['https://astrosat-parachain-rpc.origin-trail.network/'],
     blockExplorerUrls: ['https://neuroweb.subscan.io/'],
@@ -99,19 +103,19 @@ export const NETWORKS = {
   },
 }
 
-// Contract addresses for OriginTrail DKG networks
+// Contract addresses for OriginTrail DKG networks - PRODUCTION READY
 export const CONTRACT_ADDRESSES = {
-  // NeuroWeb Testnet (RECOMMENDED FOR DEVELOPMENT)
+  // NeuroWeb Testnet (RECOMMENDED FOR DEVELOPMENT) - PRODUCTION ADDRESSES!
   neurowebTestnet: {
-    trac: '0xFfFFFFff00000000000000000000000000000001', // XC20 TRAC
-    neuro: '0x0000000000000000000000000000000000000000', // Native MNEURO
-    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
-    chainId: 20430,
+    trac: '0xFfFFFFff00000000000000000000000000000001', // REAL XC20 TRAC (NOT A MOCK!)
+    neuro: '0x0000000000000000000000000000000000000000', // Native MNEURO (not ERC20)
+    staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0xcCcE492F07c866b4f8b0fbA1e0A5f102C8a92a68', // V2 Production
+    chainId: 2043, // CORRECT Chain ID
   },
 
   // Base Sepolia Testnet
   baseSepolia: {
-    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check Discord
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000',
     neuro: '0x0000000000000000000000000000000000000000',
     staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
     chainId: 84532,
@@ -119,7 +123,7 @@ export const CONTRACT_ADDRESSES = {
 
   // Gnosis Chiado Testnet
   gnosisChiado: {
-    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check Discord
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000',
     neuro: '0x0000000000000000000000000000000000000000',
     staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
     chainId: 10200,
@@ -127,15 +131,15 @@ export const CONTRACT_ADDRESSES = {
 
   // NeuroWeb Mainnet
   neurowebMainnet: {
-    trac: '0xFfFFFFff00000000000000000000000000000001', // XC20 TRAC
-    neuro: '0x0000000000000000000000000000000000000000', // Native NEURO
+    trac: '0xFfFFFFff00000000000000000000000000000001', // REAL XC20 TRAC
+    neuro: '0x0000000000000000000000000000000000000000', // Native NEURO (not ERC20)
     staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
     chainId: 2043,
   },
 
   // Base Mainnet
   baseMainnet: {
-    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check docs
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000',
     neuro: '0x0000000000000000000000000000000000000000',
     staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
     chainId: 8453,
@@ -143,7 +147,7 @@ export const CONTRACT_ADDRESSES = {
 
   // Gnosis Mainnet
   gnosisMainnet: {
-    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000', // Check docs
+    trac: import.meta.env.VITE_TRAC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000',
     neuro: '0x0000000000000000000000000000000000000000',
     staking: import.meta.env.VITE_STAKING_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000',
     chainId: 100,
@@ -174,7 +178,8 @@ export class TokenContract {
   async getBalance(address: string): Promise<string> {
     try {
       const balance = await this.contract.balanceOf(address)
-      return ethers.utils.formatEther(balance)
+      const decimals = await this.contract.decimals()
+      return ethers.utils.formatUnits(balance, decimals)
     } catch (error) {
       console.error('Error getting balance:', error)
       return '0'
@@ -184,7 +189,8 @@ export class TokenContract {
   async getAllowance(owner: string, spender: string): Promise<string> {
     try {
       const allowance = await this.contract.allowance(owner, spender)
-      return ethers.utils.formatEther(allowance)
+      const decimals = await this.contract.decimals()
+      return ethers.utils.formatUnits(allowance, decimals)
     } catch (error) {
       console.error('Error getting allowance:', error)
       return '0'
@@ -197,7 +203,8 @@ export class TokenContract {
     signer: ethers.Signer
   ): Promise<ethers.providers.TransactionReceipt> {
     const contractWithSigner = this.contract.connect(signer)
-    const amountWei = ethers.utils.parseEther(amount)
+    const decimals = await this.contract.decimals()
+    const amountWei = ethers.utils.parseUnits(amount, decimals)
 
     const tx = await contractWithSigner.approve(spender, amountWei)
     console.log('Approval transaction sent:', tx.hash)
@@ -244,7 +251,8 @@ export class TokenContract {
     signer: ethers.Signer
   ): Promise<ethers.providers.TransactionReceipt> {
     const contractWithSigner = this.contract.connect(signer)
-    const amountWei = ethers.utils.parseEther(amount)
+    const decimals = await this.contract.decimals()
+    const amountWei = ethers.utils.parseUnits(amount, decimals)
 
     const tx = await contractWithSigner.transfer(to, amountWei)
     console.log('Transfer transaction sent:', tx.hash)
@@ -257,7 +265,7 @@ export class TokenContract {
 }
 
 /**
- * Reputation Staking Contract Wrapper
+ * Reputation Staking Contract V2 Wrapper - PRODUCTION
  */
 export class StakingContract {
   private contract: ethers.Contract
@@ -270,31 +278,51 @@ export class StakingContract {
     this.contract = new ethers.Contract(stakingAddress, STAKING_ABI, provider)
   }
 
+  /**
+   * Stake tokens (V2 - Payable for native NEURO)
+   * @param tracAmount Amount of TRAC to stake (in TRAC units, not wei)
+   * @param neuroAmount Amount of NEURO to stake (in NEURO units, not wei) - optional
+   * @param signer Wallet signer
+   */
   async stake(
     tracAmount: string,
-    neuroAmount: string,
+    neuroAmount: string = '0',
     signer: ethers.Signer
   ): Promise<ethers.providers.TransactionReceipt> {
     const contractWithSigner = this.contract.connect(signer)
-    const tracWei = ethers.utils.parseEther(tracAmount)
-    const neuroWei = ethers.utils.parseEther(neuroAmount)
 
-    const tx = await contractWithSigner.stake(tracWei, neuroWei, {
-      gasLimit: 300000,
+    // TRAC has 18 decimals
+    const tracWei = ethers.utils.parseUnits(tracAmount, 18)
+
+    // MNEURO has 12 decimals! (Not 18)
+    const neuroWei = neuroAmount && parseFloat(neuroAmount) > 0
+      ? ethers.utils.parseUnits(neuroAmount, 12)
+      : ethers.BigNumber.from(0)
+
+    // V2 Contract: stake(uint256 _tracAmount) payable
+    // msg.value = NEURO amount
+    const tx = await contractWithSigner.stake(tracWei, {
+      value: neuroWei,
+      gasLimit: 500000, // Increased gas limit for safety
     })
-    console.log('Stake transaction sent:', tx.hash)
+    console.log('✅ Stake transaction sent:', tx.hash)
+    console.log(`   TRAC: ${tracAmount}, NEURO: ${neuroAmount}`)
 
     const receipt = await tx.wait(1)
-    console.log('Stake confirmed:', receipt.transactionHash)
+    console.log('✅ Stake confirmed in block:', receipt.blockNumber)
+    console.log('   Transaction:', receipt.transactionHash)
 
     return receipt
   }
 
+  /**
+   * Unstake tokens (after lock period)
+   */
   async unstake(signer: ethers.Signer): Promise<ethers.providers.TransactionReceipt> {
     const contractWithSigner = this.contract.connect(signer)
 
     const tx = await contractWithSigner.unstake({
-      gasLimit: 200000,
+      gasLimit: 300000,
     })
     console.log('Unstake transaction sent:', tx.hash)
 
@@ -304,11 +332,14 @@ export class StakingContract {
     return receipt
   }
 
+  /**
+   * Emergency unstake with 10% penalty (anytime)
+   */
   async emergencyUnstake(signer: ethers.Signer): Promise<ethers.providers.TransactionReceipt> {
     const contractWithSigner = this.contract.connect(signer)
 
     const tx = await contractWithSigner.emergencyUnstake({
-      gasLimit: 200000,
+      gasLimit: 300000,
     })
     console.log('Emergency unstake transaction sent:', tx.hash)
 
@@ -318,6 +349,9 @@ export class StakingContract {
     return receipt
   }
 
+  /**
+   * Get stake information for an address
+   */
   async getStakeInfo(address: string): Promise<{
     tracAmount: string
     neuroAmount: string
@@ -331,8 +365,8 @@ export class StakingContract {
       const stake = await this.contract.stakes(address)
 
       return {
-        tracAmount: ethers.utils.formatEther(stake.tracAmount),
-        neuroAmount: ethers.utils.formatEther(stake.neuroAmount),
+        tracAmount: ethers.utils.formatUnits(stake.tracAmount, 18), // TRAC: 18 decimals
+        neuroAmount: ethers.utils.formatUnits(stake.neuroAmount, 12), // MNEURO: 12 decimals
         stakedAt: stake.stakedAt.toNumber(),
         unlockedAt: stake.unlockedAt.toNumber(),
         tier: stake.tier,
@@ -353,6 +387,9 @@ export class StakingContract {
     }
   }
 
+  /**
+   * Get effective reputation (base score + staking boost)
+   */
   async getEffectiveReputation(address: string): Promise<string> {
     try {
       const reputation = await this.contract.getEffectiveReputation(address)
@@ -363,6 +400,9 @@ export class StakingContract {
     }
   }
 
+  /**
+   * Get staking tier for an address
+   */
   async getStakingTier(address: string): Promise<number> {
     try {
       const tier = await this.contract.getStakingTier(address)
@@ -370,6 +410,36 @@ export class StakingContract {
     } catch (error) {
       console.error('Error getting tier:', error)
       return 0
+    }
+  }
+
+  /**
+   * Get contract-wide statistics
+   */
+  async getStats(): Promise<{
+    totalTracStaked: string
+    totalNeuroStaked: string
+    totalStakers: string
+  }> {
+    try {
+      const [totalTrac, totalNeuro, totalStakers] = await Promise.all([
+        this.contract.totalTracStaked(),
+        this.contract.totalNeuroStaked(),
+        this.contract.totalStakers(),
+      ])
+
+      return {
+        totalTracStaked: ethers.utils.formatUnits(totalTrac, 18),
+        totalNeuroStaked: ethers.utils.formatUnits(totalNeuro, 12), // 12 decimals!
+        totalStakers: totalStakers.toString(),
+      }
+    } catch (error) {
+      console.error('Error getting stats:', error)
+      return {
+        totalTracStaked: '0',
+        totalNeuroStaked: '0',
+        totalStakers: '0',
+      }
     }
   }
 }
@@ -392,9 +462,9 @@ export function getTRACFaucetInfo() {
     instructions: [
       '1. Join OriginTrail Discord',
       '2. Go to #faucet-bot channel',
-      '3. For NeuroWeb: First run !fundme_neuroweb (get MNEURO)',
-      '4. Then run !fundme_trac_neuroweb (get TRAC)',
-      '5. Wait for tokens to arrive',
+      '3. For NeuroWeb: First run !fundme_neuroweb (get MNEURO for gas)',
+      '4. Then run !fundme_trac_neuroweb (get TRAC for staking)',
+      '5. Wait for tokens to arrive (~30 seconds)',
     ],
 
     // Mainnet Purchase (for production)
@@ -441,11 +511,29 @@ export async function switchNetwork(chainId: string): Promise<void> {
     if (error.code === 4902) {
       const network = Object.values(NETWORKS).find((n) => n.chainId === chainId)
       if (network) {
-        await window.ethereum.request({
-          method: 'wallet_addEthereumChain',
-          params: [network],
-        })
+        try {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [network],
+          })
+        } catch (addError: any) {
+          // Check if error is due to conflicting network with same RPC
+          if (addError.message?.includes('same RPC endpoint') ||
+              addError.message?.includes('already exists')) {
+            throw new Error(
+              `Network conflict detected. Please manually remove the old "NeuroWeb Testnet" network from MetaMask settings, then try again. ` +
+              `Go to MetaMask → Settings → Networks → Find "NeuroWeb Testnet" with wrong chain ID → Delete it.`
+            )
+          }
+          throw addError
+        }
       }
+    } else if (error.message?.includes('same RPC endpoint')) {
+      // Also catch this error at the switch level
+      throw new Error(
+        `Network conflict detected. Please manually remove the old "NeuroWeb Testnet" network from MetaMask settings, then try again. ` +
+        `Go to MetaMask → Settings → Networks → Find "NeuroWeb Testnet" with wrong chain ID → Delete it.`
+      )
     } else {
       throw error
     }
@@ -475,6 +563,21 @@ export function parseContractError(error: any): string {
   return 'Transaction failed'
 }
 
+export function formatTimeRemaining(unlockTimestamp: number): string {
+  const now = Math.floor(Date.now() / 1000)
+  const remaining = unlockTimestamp - now
+
+  if (remaining <= 0) return 'Unlocked'
+
+  const days = Math.floor(remaining / 86400)
+  const hours = Math.floor((remaining % 86400) / 3600)
+  const minutes = Math.floor((remaining % 3600) / 60)
+
+  if (days > 0) return `${days}d ${hours}h remaining`
+  if (hours > 0) return `${hours}h ${minutes}m remaining`
+  return `${minutes}m remaining`
+}
+
 export default {
   TokenContract,
   StakingContract,
@@ -484,6 +587,8 @@ export default {
   getCurrentNetwork,
   getTRACFaucetInfo,
   getNetworkByChainId,
+  parseContractError,
+  formatTimeRemaining,
   CONTRACT_ADDRESSES,
   NETWORKS,
 }

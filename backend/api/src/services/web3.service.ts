@@ -386,6 +386,44 @@ export class Web3Service {
   parseEther(ether: string): bigint {
     return ethers.parseEther(ether);
   }
+
+  /**
+   * Get provider instance
+   */
+  getProvider(): ethers.JsonRpcProvider {
+    return this.provider;
+  }
+
+  /**
+   * Get signer instance
+   */
+  getSigner(): ethers.Wallet | null {
+    return this.signer;
+  }
+
+  /**
+   * Get staking contract instance
+   */
+  getStakingContract(): ethers.Contract {
+    return this.stakingContract;
+  }
+
+  /**
+   * Get staking data (alias for getUserStake)
+   */
+  async getStakingData(userAddress: string): Promise<StakeInfo> {
+    return this.getUserStake(userAddress);
+  }
+
+  /**
+   * Get all stakers (returns empty array - full implementation would query events)
+   */
+  async getAllStakers(): Promise<string[]> {
+    // In production, this would query Staked events or use a subgraph
+    // For now, return empty array
+    logger.info('getAllStakers called - returning empty array (use subgraph in production)');
+    return [];
+  }
 }
 
 // Export singleton instance

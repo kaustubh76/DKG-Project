@@ -42,13 +42,22 @@ export interface GuardianDataset {
 export class GuardianMCPService {
   private mcpEndpoint: string;
   private apiKey: string;
+  private guardianUAL: string;
 
   constructor() {
-    // Guardian Agent MCP endpoint (from hackathon docs)
-    this.mcpEndpoint = process.env.GUARDIAN_MCP_ENDPOINT || 'http://guardian-mcp.umanitek.io';
+    // Guardian Agent data is published on the DKG
+    // Access via SPARQL queries instead of separate MCP endpoint
+    this.guardianUAL = process.env.GUARDIAN_KNOWLEDGE_BASE_UAL || '';
+
+    // Legacy MCP endpoint (if needed)
+    this.mcpEndpoint = process.env.GUARDIAN_MCP_ENDPOINT || '';
     this.apiKey = process.env.GUARDIAN_API_KEY || '';
 
-    logger.info(`Guardian MCP Service initialized: ${this.mcpEndpoint}`);
+    if (this.guardianUAL) {
+      logger.info(`Guardian service initialized with DKG UAL: ${this.guardianUAL}`);
+    } else {
+      logger.info(`Guardian service initialized (UAL not configured - query DKG to find it)`);
+    }
   }
 
   /**
@@ -62,7 +71,7 @@ export class GuardianMCPService {
     try {
       logger.info('Fetching social graph data from Guardian Agent MCP...');
 
-      const { platforms = ['twitter', 'reddit', 'tiktok', 'youtube'], limit = 10000 } = options;
+      const { platforms = ['twitter', 'reddit', 'tiktok', 'youtube'], limit = 100 } = options;
 
       // Query Guardian Agent MCP for social graph data
       const response = await axios.post(
@@ -78,7 +87,7 @@ export class GuardianMCPService {
             'Authorization': `Bearer ${this.apiKey}`,
             'Content-Type': 'application/json',
           },
-          timeout: 60000, // 60 second timeout for large datasets
+          timeout: 5000, // 5 second timeout - fall back to mock data if unavailable
         }
       );
 
@@ -92,11 +101,11 @@ export class GuardianMCPService {
     } catch (error) {
       // Extract only the error message, not the full axios error object
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      logger.error('Error fetching Guardian social graph:', errorMessage);
+      logger.error('Guardian MCP service unavailable:', errorMessage);
 
-      // Return mock data for development/testing
-      logger.warn('Returning mock Guardian dataset for development');
-      return this.getMockDataset(options.limit || 100);
+      // NO MOCK DATA - Production ready codebase
+      // Throw error to indicate service unavailable - UI will handle gracefully
+      throw new Error(`Guardian MCP service unavailable: ${errorMessage}`);
     }
   }
 
@@ -178,8 +187,8 @@ export class GuardianMCPService {
   }
 
   /**
-   * Get mock dataset for development/testing
-   * Generates realistic social graph structure
+   * Get mock dataset for development/testing ONLY
+   * NOT USED IN PRODUCTION - kept for reference/testing purposes only
    */
   private getMockDataset(nodeCount: number = 100): GuardianDataset {
     logger.info(`Generating mock Guardian dataset with ${nodeCount} nodes`);
