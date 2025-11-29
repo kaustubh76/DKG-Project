@@ -7,6 +7,8 @@ import { SybildDetection } from './pages/SybilDetection'
 import { Slashing } from './pages/Slashing'
 import { ZKProofs } from './pages/ZKProofs'
 import { Staking } from './pages/Staking'
+import { AIAnalysis } from './pages/AIAnalysis'
+import { CommunityVouching } from './pages/CommunityVouching'
 
 function App() {
   return (
@@ -19,6 +21,8 @@ function App() {
         <Route path="/slashing" element={<Slashing />} />
         <Route path="/zk-proofs" element={<ZKProofs />} />
         <Route path="/staking" element={<Staking />} />
+        <Route path="/ai-analysis" element={<AIAnalysis />} />
+        <Route path="/community-vouching" element={<CommunityVouching />} />
       </Routes>
     </Layout>
   )
